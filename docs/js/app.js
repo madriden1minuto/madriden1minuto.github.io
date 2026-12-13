@@ -28,7 +28,7 @@ function loadLeaflet(){if(window.L)return Promise.resolve();if(leafletP)return l
   leafletP=new Promise((ok,ko)=>{const c=document.createElement("link");c.rel="stylesheet";c.href="vendor/leaflet/leaflet.css";document.head.appendChild(c);
     const j=document.createElement("script");j.src="vendor/leaflet/leaflet.js";j.onload=ok;j.onerror=ko;document.head.appendChild(j)});return leafletP}
 function ensureMap(){if(mapReady)return mapReady;mapReady=loadLeaflet().then(()=>{
-  LM=L.map("lmap",{preferCanvas:true,zoomControl:false,attributionControl:true,minZoom:9,maxZoom:19}).setView([40.4168,-3.7038],12);
+  LM=L.map("lmap",{preferCanvas:true,zoomControl:false,attributionControl:true,minZoom:9,maxZoom:19}).setView([40.4168,-3.7038],12);window.__LMzoom=()=>LM.getZoom();
   L.control.zoom({position:"bottomright"}).addTo(LM);
   const osmA='© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';
   // Mapa base: OpenStreetMap (gratis, sin clave). Se oscurece con CSS para el estilo de la web.
@@ -232,6 +232,8 @@ async function initGratis(){
   applyMode();
   if(!GR){try{GR=await window.getData("gratis")}catch(e){GR={items:[]}}}
   safe("gratis",drawGratis);
+  // sin ubicación (o fuera de Madrid): encuadra Madrid; con ubicación: tu radio de 7 km
+  if(!holdView&&!pendingId&&(!ME||FAR))LM.setView([40.4168,-3.7038],12,{animate:false});
   if(!ME&&!askedLoc){askedLoc=true;locate(false)}else if(LM._rad&&!FAR)LM.fitBounds(LM._rad.getBounds(),{padding:[10,10]});
 }
 let FAR=false;
@@ -266,7 +268,7 @@ function gratisItems(){
       else if(gf==="finde")out.push({mu:1,m,lab:`${d===days[0]&&days.length>1?t("sat"):t("sun")} ${a}–${b}`,cls:"ts",ord:A+(d!==days[0]?2000:0),day:d})})}));
   // actividades
   (GR?.items||[]).forEach(e=>{if(kids&&!e.n)return;if(S&&!isSeason(e,S))return;
-    days.forEach((d,di)=>{if(!evDay(e,d))return;const T=e.h&&/^\d{1,2}:\d{2}$/.test(e.h)?hm(e.h):null;
+    days.forEach((d,di)=>{if(!evDay(e,d))return;const T=e.h&&/^\d{1,2}:\d{2}$/.test(e.h)&&e.h!=="00:00"&&e.h!=="0:00"?hm(e.h):null;
       if(gf==="ahora"){if(d!==today||T===null)return;const dt=T-N.min;if(dt<-60||dt>120)return;
         out.push({e,lab:dt<=0?t("started",{h:e.h}):t("starts_in",{m:fmtMin(dt)}),cls:dt<=0?"tg":"ts",ord:dt,day:d,now:dt<=0})}
       else{if(d===today&&T!==null&&T<N.min-90)return;
@@ -331,6 +333,7 @@ $("ruta").onclick=()=>{if(!ME)return;let left=GLIST.slice(0,5).map(o=>o),cur=ME,
 // ======================= NAVEGACIÓN
 function show(v){view=v;document.querySelectorAll("[data-v]").forEach(x=>x.setAttribute("aria-selected",x.dataset.v===v));document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));
   document.body.classList.toggle("v-luz",v==="luz");document.body.classList.toggle("v-gratis",v==="gratis");
+  if(LM)try{LM.invalidateSize(false)}catch(e){} // el mapa vuelve a ser visible: recalcula su tamaño antes de encuadrar
   const tr=v==="metro"||v==="cercanias";
   if(v==="gratis")initGratis();
   else ensureMap().then(()=>{if(!LM)return;if(tr&&net!=="todo"&&net!==v){selectLine(null);setNet(v,!wide())}else applyMode(!selLine)});
