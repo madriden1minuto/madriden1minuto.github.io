@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-13T17:10+01:00",
+ "updated": "2026-12-13T17:20+01:00",
  "transport": {
   "ok": true,
   "levels": {
@@ -9,7 +9,7 @@
    "interurbanos": "verde",
    "cercanias": "verde"
   },
-  "levels_time": "13/12/26 17:10",
+  "levels_time": "13/12/26 17:20",
   "avisos": [
    {
     "mode": "cercanias",
