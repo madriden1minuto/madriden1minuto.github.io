@@ -16,6 +16,9 @@ def read(z, name):
 def rdp(pts, eps=0.00006):
     if len(pts) < 3:
         return pts
+    if pts[0] == pts[-1] or (abs(pts[0][0] - pts[-1][0]) < 1e-4 and abs(pts[0][1] - pts[-1][1]) < 1e-4):
+        m = len(pts) // 2  # línea circular: dividir en dos para no colapsarla
+        return rdp(pts[:m + 1], eps)[:-1] + rdp(pts[m:], eps)
     (x1, y1), (x2, y2) = pts[0], pts[-1]
     dx, dy = x2 - x1, y2 - y1
     n = (dx * dx + dy * dy) ** 0.5 or 1e-12
