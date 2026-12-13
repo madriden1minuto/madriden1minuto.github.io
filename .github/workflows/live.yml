@@ -21,7 +21,7 @@ jobs:
         run: |
           git fetch -q origin gh-pages stable || true
           git checkout -q origin/stable -- docs/ 2>/dev/null || true
-          for f in live gratis alerts fuel; do git show origin/gh-pages:data/$f.json > docs/data/$f.json 2>/dev/null || true; done
+          for f in live gratis alerts fuel; do git show origin/gh-pages:data/$f.json > docs/data/$f.json 2>/dev/null || rm -f docs/data/$f.json; done
           for i in $(seq 1 12); do
             if [ "$i" = 1 ] || [ "$i" = 7 ]; then python scripts/gratis.py docs/data/gratis.json || echo "fallo gratis"; fi
             case "$i" in 1|4|7|10) timeout 240 python scripts/fuel.py docs/data/fuel.json || echo "fallo gasolina";; esac
