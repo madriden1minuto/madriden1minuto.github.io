@@ -7,14 +7,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
-          mkdir -p debug
-          rm -f debug/*
-          for h in sedeaplicaciones.minetur.gob.es energia.serviciosmin.gob.es; do for path in "ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/FiltroCCAA/13" "ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/FiltroProvincia/28" "ServiciosRestCarburantes/PreciosCarburantes/EstacionesTerrestres/FiltroCCAA/13"; do
-            n=$(echo "$h$path" | md5sum | cut -c1-6)
-            curl -sSL --retry 3 --retry-delay 5 -A "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/126 Safari/537.36" -H "Accept: application/json, text/plain, */*" -H "Referer: https://sedeaplicaciones.minetur.gob.es/" "https://$h/$path" -o debug/f_$n.json -w "$h/$path %{http_code} %{size_download}\n" >> debug/codes.txt
-            head -c 300 debug/f_$n.json >> debug/heads.txt; echo >> debug/heads.txt
-          done; done
-          ls -la debug >> debug/codes.txt
-          rm -f debug/f_*.json
+          set +e
+          mkdir -p debug; rm -f debug/*
+          B=https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes
+          for u in "$B/EstacionesTerrestres/FiltroProvincia/28" "$B/EstacionesTerrestres/FiltroCCAA/13" "$B/Listados/Provincias/" "https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/help" "https://geoportalgasolineras.es/geoportal-instalaciones/Inicio"; do
+            for i in 1 2 3; do
+              curl -sSL -m 60 -A "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/126 Safari/537.36" -H "Accept: application/json, text/plain, */*" "$u" -o debug/b.txt -w "$i $u %{http_code} %{size_download} %{time_total}\n" >> debug/codes.txt
+              echo "== $u" >> debug/heads.txt; head -c 300 debug/b.txt >> debug/heads.txt; echo >> debug/heads.txt
+              sleep 10
+            done
+          done
+          rm -f debug/b.txt
           git config user.name madrid-ahora-bot; git config user.email actions@users.noreply.github.com
-          git add debug; git commit -m probe; git push
+          git add debug; git commit -m probe; git pull --rebase -q; git push
