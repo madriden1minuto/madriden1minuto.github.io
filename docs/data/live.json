@@ -1,14 +1,111 @@
 {
- "updated": "2026-12-13T17:05+01:00",
+ "updated": "2026-12-13T17:10+01:00",
  "transport": {
   "ok": true,
-  "levels": {},
-  "levels_time": "13/12/26 17:05",
+  "levels": {
+   "metro": "amarillo",
+   "ligero": "verde",
+   "emt": "verde",
+   "interurbanos": "verde",
+   "cercanias": "verde"
+  },
+  "levels_time": "13/12/26 17:10",
   "avisos": [
    {
+    "mode": "cercanias",
+    "title": "Obras Cercanías C8a",
+    "since": "12/12/2026",
+    "url": "https://www.crtm.es/comunicacion/actualidad-del-servicio/avisos/informacion-actualizada",
+    "lines": [
+     "C8a"
+    ]
+   },
+   {
+    "mode": "cercanias",
+    "title": "Obras Cercanías C9",
+    "since": "06/05/2024",
+    "url": "https://www.crtm.es/comunicacion/actualidad-del-servicio/avisos/informacion-actualizada",
+    "lines": [
+     "C9"
+    ]
+   },
+   {
+    "mode": "emt",
+    "title": "Desvío líneas EMT Bernabéu",
+    "since": "13/12/2026",
+    "url": "https://www.crtm.es/comunicacion/actualidad-del-servicio/avisos/informacion-actualizada",
+    "lines": []
+   },
+   {
+    "mode": "emt",
+    "title": "SE EMT Estadio Metropolitano",
+    "since": "13/12/2026",
+    "url": "https://www.crtm.es/comunicacion/actualidad-del-servicio/avisos/informacion-actualizada",
+    "lines": []
+   },
+   {
+    "mode": "emt",
+    "title": "Desvío líneas EMT Manifestación  p.º del Prado",
+    "since": "13/12/2026",
+    "url": "https://www.crtm.es/comunicacion/actualidad-del-servicio/avisos/informacion-actualizada",
+    "lines": []
+   },
+   {
+    "mode": "emt",
+    "title": "Desvío líneas EMT Ciclovías",
+    "since": "13/12/2026",
+    "url": "https://www.crtm.es/comunicacion/actualidad-del-servicio/avisos/informacion-actualizada",
+    "lines": []
+   },
+   {
+    "mode": "otros",
+    "title": "Desvío líneas Obras p.º Extremadura",
+    "since": "24/04/2026",
+    "url": "https://www.crtm.es/comunicacion/actualidad-del-servicio/avisos/informacion-actualizada",
+    "lines": []
+   },
+   {
     "mode": "interurbanos",
-    "title": "Más información...",
-    "url": "https://www.crtm.es/comunicacion/actualidad-del-servicio/avisos/informacion-actualizada/15_01_2025-desvio-lineas-emt-e-interurbanas-obras-a-5/?lang=es",
+    "title": "Desvío líneas Obras A-5",
+    "since": "15/01/2025",
+    "url": "https://www.crtm.es/comunicacion/actualidad-del-servicio/avisos/informacion-actualizada",
+    "lines": []
+   },
+   {
+    "mode": "interurbanos",
+    "title": "Desvío líneas Obras Conde de Casal",
+    "since": "17/02/2025",
+    "url": "https://www.crtm.es/comunicacion/actualidad-del-servicio/avisos/informacion-actualizada",
+    "lines": []
+   },
+   {
+    "mode": "interurbanos",
+    "title": "Desvío líneas Obras Parque Castellana",
+    "since": "07/07/2025",
+    "url": "https://www.crtm.es/comunicacion/actualidad-del-servicio/avisos/informacion-actualizada",
+    "lines": []
+   },
+   {
+    "mode": "metro",
+    "title": "Suspensión Obras Metro L10 Cuzco - Nuevos Ministerios",
+    "since": "28/03/2026",
+    "url": "https://www.crtm.es/comunicacion/actualidad-del-servicio/avisos/informacion-actualizada",
+    "lines": [
+     "10"
+    ]
+   },
+   {
+    "mode": "interurbanos",
+    "title": "Desvío líneas interurbanas manifestación Parla",
+    "since": "15/12/2026",
+    "url": "https://www.crtm.es/comunicacion/actualidad-del-servicio/avisos/informacion-actualizada",
+    "lines": []
+   },
+   {
+    "mode": "interurbanos",
+    "title": "Desvío líneas Interurbanos Obras M-607",
+    "since": "23/04/2025",
+    "url": "https://www.crtm.es/comunicacion/actualidad-del-servicio/avisos/informacion-actualizada",
     "lines": []
    }
   ],
