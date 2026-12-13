@@ -37,22 +37,27 @@ def crtm():
     except Exception as e:
         out["error"] = str(e)[:200]
         return out
-    soup = BeautifulSoup(r.text, "html.parser")
-    text = soup.get_text(" ", strip=True)
-    m = re.search(r"Estado del sistema de transporte\s*(\d{2}/\d{2}/\d{2}\s+\d{1,2}:\d{2})", text)
+    import html as H
+    raw = r.text
+    m = re.search(r"Estado del sistema de transporte</b>\s*<span[^>]*>\s*(?:&nbsp;)?\s*(\d{2}/\d{2}/\d{2}\s+\d{1,2}:\d{2})", raw)
     if m:
         out["levels_time"] = m.group(1)
-    for name, lvl in re.findall(r"'?(Metro Ligero|Metro|Autobuses EMT|Autobuses Interurbanos|Cercan[ií]as)'?\s+en\s+Nivel\s+'?([A-Za-zÁÉÍÓÚáéíóú_]+)'?", text):
-        out["levels"][mode_of(name)] = lvl.lower().replace("_oscuro", "")
+    for name, lvl in re.findall(r"alt=\"'?(Metro Ligero|Metro|Autobuses EMT|Autobuses Interurbanos|Cercan[^ ]*as)\s+en\s+Nivel\s*'?\s*([A-Za-z_]+)'?", H.unescape(raw)):
+        out["levels"].setdefault(mode_of(name), lvl.lower().replace("_oscuro", ""))
+    soup = BeautifulSoup(raw, "html.parser")
     seen = set()
-    for a in soup.find_all("a", href=True):
-        h, t = a["href"], a.get_text(" ", strip=True)
-        if "informacion-actualizada/" not in h or len(t) < 6 or h in seen:
+    for li in soup.find_all("li", attrs={"aria-label": True}):
+        lab = li["aria-label"].strip()
+        mm = re.match(r"(\d{2})_(\d{2})_(\d{4})\s+(.*)", lab)
+        if not mm:
             continue
-        seen.add(h)
-        url = h if h.startswith("http") else "https://www.crtm.es" + h
-        md = mode_of(t + " " + h)
-        out["avisos"].append({"mode": md, "title": t, "url": url, "lines": lines_of(t, md)})
+        title = li.get_text(" ", strip=True) or mm.group(4)
+        if title in seen:
+            continue
+        seen.add(title)
+        md = mode_of(mm.group(4) + " " + title)
+        out["avisos"].append({"mode": md, "title": title, "since": f"{mm.group(1)}/{mm.group(2)}/{mm.group(3)}",
+                              "url": CRTM, "lines": lines_of(title, md)})
     out["ok"] = bool(out["levels"] or out["avisos"])
     return out
 
