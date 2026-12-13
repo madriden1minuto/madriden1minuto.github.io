@@ -17,65 +17,95 @@
 <meta name="description" content="Estado del Metro y Cercanías de Madrid por línea, en un mapa, y el precio de la luz hora a hora. Datos oficiales actualizados cada 10 minutos.">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#0b0c10;--s1:#14161c;--s2:#1c1f27;--ink:#f3f4f7;--soft:#8b8f9c;--line:#252832;--red:#e5173f;--green:#2bd37a;--amber:#ffb020;--crit:#ff4d4d}
+:root{color-scheme:dark;--bg:#0b0c10;--s1:#14161c;--s2:#1c1f27;--ink:#f3f4f7;--soft:#8b8f9c;--line:#252832;--red:#e5173f;--green:#2bd37a;--amber:#ffb020}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;overflow-x:clip}
-main{max-width:560px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px calc(110px + env(safe-area-inset-bottom))}
-button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
-button:focus-visible,a:focus-visible{outline:2px solid #fff;outline-offset:3px;border-radius:10px}
+button,input{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #fff;outline-offset:2px;border-radius:10px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
-</head>
-<body>
-<main>
-<style>
-header{display:flex;align-items:center;justify-content:space-between;margin:4px 0 16px}
-.brand{font-weight:900;font-size:26px;letter-spacing:-.03em;line-height:1}
+
+/* ---------- estructura: móvil por defecto */
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(14px + env(safe-area-inset-top)) 16px 12px;max-width:560px;margin:0 auto}
+.brand{font-weight:900;font-size:26px;letter-spacing:-.03em;line-height:1;white-space:nowrap}
 .brand span{color:var(--red)}
-.live{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;color:var(--soft);background:var(--s1);padding:7px 11px;border-radius:999px}
+.brand small{display:none}
+.live{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;color:var(--soft);background:var(--s1);padding:7px 11px;border-radius:999px;white-space:nowrap}
 .live i{width:8px;height:8px;border-radius:50%;background:var(--green);animation:p 2s infinite}
 .live.stale i{background:var(--amber);animation:none}
 @keyframes p{0%{box-shadow:0 0 0 0 rgba(43,211,122,.6)}70%{box-shadow:0 0 0 8px rgba(43,211,122,0)}100%{box-shadow:0 0 0 0 rgba(43,211,122,0)}}
-.fav{border-radius:22px;padding:14px 16px;margin-bottom:14px;display:flex;align-items:center;gap:14px;border:1px solid var(--line);background:var(--s1)}
+.app{max-width:560px;margin:0 auto;padding:0 16px calc(110px + env(safe-area-inset-bottom));display:flex;flex-direction:column}
+.side{display:contents}
+#summary{order:1}#mapwrap{order:2}#panel{order:3}
+body.v-luz #mapwrap{display:none}
+
+/* ---------- resumen */
+.fav{border-radius:22px;padding:14px 16px;margin-bottom:12px;display:flex;align-items:center;gap:14px;border:1px solid var(--line);background:var(--s1);cursor:pointer}
 .fav .badge{width:52px;height:52px;font-size:22px;flex:none}
 .fav small{color:var(--soft);font-size:12px;font-weight:700}
 .fav b{display:block;font-size:18px;line-height:1.2;margin-top:2px}
 .fav p{margin:2px 0 0;font-size:13px;color:var(--soft)}
-.fav.empty{justify-content:center;color:var(--soft);font-size:14px;font-weight:600;border-style:dashed}
-.modes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:18px}
+.fav.empty{justify-content:center;color:var(--soft);font-size:14px;font-weight:600;border-style:dashed;cursor:default;text-align:center}
+.modes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:14px}
 .mode{background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:9px 4px;text-align:center}
 .mode b{display:block;font-size:19px}
 .mode span{display:block;font-size:11px;color:var(--soft);font-weight:600;margin-top:2px}
 .mode i{display:block;width:22px;height:4px;border-radius:2px;margin:6px auto 0;background:#3a3e49}
-</style>
-<header>
-  <div class="brand">Madrid <span>Ahora</span></div>
-  <div class="live" id="live"><i></i><span id="upd">Cargando…</span></div>
-</header>
-<section class="fav empty" id="fav">⭐ Marca tu línea con la estrella y la verás siempre aquí</section>
-<section class="modes" id="modes" aria-label="Estado por modo de transporte"></section>
 
-<style>
+/* ---------- mapa */
+#mapwrap{position:relative;margin-bottom:14px}
+.mapbox{position:relative;background:radial-gradient(120% 90% at 50% 40%,#151925 0%,#0b0c10 70%);border:1px solid var(--line);border-radius:22px;overflow:hidden;height:min(62vh,440px);touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.mapbox.drag{cursor:grabbing}
+.mapbox svg{width:100%;height:100%;display:block}
+.ln{fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;transition:opacity .3s}
+.ln:hover{filter:brightness(1.25)}
+.dim .ln{opacity:.12}.dim .ln.sel{opacity:1}
+.stn{fill:#fff;stroke:transparent;vector-effect:non-scaling-stroke;stroke-width:14px;cursor:pointer;transition:opacity .3s}
+.stn.x{fill:#fff;stroke:rgba(255,255,255,0)}
+.stn.al{fill:var(--amber)}
+.dim .stn{opacity:.12}.dim .stn.sel{opacity:1}
+.pulse{fill:none;stroke:var(--amber);vector-effect:non-scaling-stroke;stroke-width:2px;animation:pu 1.6s infinite;transform-box:fill-box;transform-origin:center;pointer-events:none}
+@keyframes pu{0%{opacity:.9;transform:scale(.6)}100%{opacity:0;transform:scale(2.4)}}
+.lbl{font-weight:700;fill:#fff;paint-order:stroke;stroke:#0b0c10;stroke-linejoin:round;pointer-events:none;display:none}
+.zoomed .lbl{display:block}
+.dim .lbl{display:none}.dim .lbl.sel{display:block}
+.ctl{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px;z-index:2}
+.ctl button{width:38px;height:38px;border-radius:12px;background:rgba(28,31,39,.92);border:1px solid var(--line);font-size:19px;font-weight:700;display:grid;place-items:center}
+.ctl .all{width:auto;padding:0 10px;font-size:12px;display:none}
+.ctl .all.on{display:grid}
+.search{position:absolute;left:10px;top:10px;right:60px;max-width:340px;z-index:3}
+.search input{width:100%;height:40px;border-radius:12px;border:1px solid var(--line);background:rgba(20,22,28,.94);padding:0 12px 0 36px;font-size:14px;outline:none}
+.search::before{content:"🔍";position:absolute;left:11px;top:10px;font-size:14px;opacity:.7}
+.res{margin-top:6px;background:#181b22;border:1px solid var(--line);border-radius:14px;overflow:hidden;display:none;max-height:300px;overflow-y:auto}
+.res.on{display:block}
+.res button{width:100%;text-align:left;padding:9px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;border-bottom:1px solid var(--line)}
+.res button:last-child{border-bottom:0}
+.res button:hover,.res button.act{background:var(--s2)}
+.chips{position:absolute;left:10px;bottom:10px;display:flex;gap:6px;z-index:2}
+.chips button{font-size:12px;font-weight:700;padding:7px 11px;border-radius:999px;background:rgba(28,31,39,.92);border:1px solid var(--line);color:var(--soft)}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.hint{position:absolute;right:12px;bottom:12px;font-size:11px;color:var(--soft);pointer-events:none;display:none}
+.tip{position:absolute;z-index:4;background:#1b1e26;border:1px solid #333847;border-radius:14px;padding:10px 12px;font-size:13px;max-width:260px;box-shadow:0 10px 30px rgba(0,0,0,.45);pointer-events:none;display:none}
+.tip.on{display:block}.tip.pin{pointer-events:auto}
+.tip b{display:block;font-size:15px;margin-bottom:6px}
+.tip .bs{display:flex;flex-wrap:wrap;gap:4px}
+.tip .w{margin-top:7px;color:var(--amber);font-size:12.5px}
+.tip .ok{margin-top:7px;color:var(--green);font-size:12.5px}
+.mini{width:24px;height:24px;border-radius:50%;display:inline-grid;place-items:center;font-weight:900;font-size:11px;color:#fff}
+.mini.sq{border-radius:6px;width:auto;min-width:24px;padding:0 4px}
+.mini.k{color:#111}
+
+/* ---------- panel */
+.tabs{display:none}
 .view{display:none}.view.on{display:block;animation:in .25s ease}
 @keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .vh{display:flex;align-items:baseline;justify-content:space-between;margin:0 2px 10px}
 .vh h3{font-size:20px;margin:0;letter-spacing:-.02em}
 .vh span{font-size:13px;color:var(--soft)}
-.mapbox{position:relative;background:radial-gradient(120% 90% at 50% 40%,#151925 0%,#0b0c10 70%);border:1px solid var(--line);border-radius:22px;overflow:hidden;height:340px;margin-bottom:12px;touch-action:none}
-.mapbox svg{width:100%;height:100%;display:block}
-.mapbox .hint{position:absolute;left:12px;bottom:10px;font-size:12px;color:var(--soft);background:rgba(11,12,16,.7);padding:4px 9px;border-radius:999px;pointer-events:none}
-.mapbox .reset{position:absolute;right:10px;top:10px;font-size:13px;font-weight:700;background:rgba(28,31,39,.9);border:1px solid var(--line);padding:7px 11px;border-radius:999px;display:none}
-.ln-path{fill:none;stroke-linecap:round;stroke-linejoin:round;transition:opacity .35s,stroke-width .35s}
-.dim .ln-path{opacity:.12}.dim .ln-path.sel{opacity:1}
-.stn{transition:opacity .35s}.dim .stn{opacity:.1}.dim .stn.sel{opacity:1}
-.alert-dot{fill:var(--amber);animation:pulse 1.6s infinite;transform-box:fill-box;transform-origin:center}
-@keyframes pulse{0%{opacity:1;r:4}70%{opacity:.25}100%{opacity:1}}
-#mapg{transition:transform .6s cubic-bezier(.2,.8,.2,1)}
-.lbl{font-size:9px;font-weight:700;fill:#fff;paint-order:stroke;stroke:#0b0c10;stroke-width:3px;pointer-events:none;display:none}
-.dim .lbl.sel{display:block}
 .list{background:var(--s1);border:1px solid var(--line);border-radius:20px;overflow:hidden}
 .row{width:100%;display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:12px;padding:12px 14px;text-align:left;border-bottom:1px solid var(--line)}
-.row:last-of-type{border-bottom:0}
+.row:hover{background:#171a21}
+.row.sel{background:#1a1d25}
 .badge{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:16px;color:#fff}
 .badge.k{color:#111}.badge.sq{border-radius:10px;font-size:13px}
 .nm b{display:block;font-size:15px;font-weight:700}
@@ -91,20 +121,6 @@ header{display:flex;align-items:center;justify-content:space-between;margin:4px 
 .other{margin-top:12px;background:var(--s1);border:1px solid var(--line);border-radius:20px;padding:12px 14px;font-size:14px}
 .other b{display:block;margin-bottom:6px}
 .other a{color:#7fb4ff;text-decoration:none;display:block;padding:4px 0}
-</style>
-<section class="view on" id="v-metro">
-  <div class="vh"><h3>Metro</h3><span>Toca tu línea</span></div>
-  <div class="mapbox" id="map-metro"><button class="reset" id="reset-metro">Ver todo</button><span class="hint">Mapa propio · datos CRTM</span></div>
-  <div class="list" id="list-metro"></div>
-</section>
-<section class="view" id="v-cercanias">
-  <div class="vh"><h3>Cercanías</h3><span>Toca tu línea</span></div>
-  <div class="mapbox" id="map-cercanias"><button class="reset" id="reset-cercanias">Ver todo</button><span class="hint">Mapa propio · datos CRTM</span></div>
-  <div class="list" id="list-cercanias"></div>
-  <div class="other" id="other"></div>
-</section>
-
-<style>
 .luzcard{background:var(--s1);border:1px solid var(--line);border-radius:24px;padding:18px}
 .now{display:flex;align-items:center;gap:16px}
 .ring{width:92px;height:92px;flex:none;border-radius:50%;display:grid;place-items:center;text-align:center}
@@ -123,33 +139,100 @@ header{display:flex;align-items:center;justify-content:space-between;margin:4px 
 .next{display:flex;gap:8px;overflow-x:auto;margin:14px 0 0;padding:2px;scroll-snap-type:x mandatory}
 .next div{flex:none;scroll-snap-align:start;background:var(--s2);border-radius:14px;padding:9px 12px;text-align:center;min-width:64px}
 .next b{display:block;font-size:15px}.next span{font-size:11px;color:var(--soft)}
-.tip{margin-top:12px;background:linear-gradient(90deg,rgba(43,211,122,.14),rgba(43,211,122,.04));border-radius:16px;padding:12px 14px;font-size:14px}
+.tipluz{margin-top:12px;background:linear-gradient(90deg,rgba(43,211,122,.14),rgba(43,211,122,.04));border-radius:16px;padding:12px 14px;font-size:14px}
 .seg{display:flex;gap:6px;margin-bottom:12px}
 .seg button{flex:1;min-height:40px;border-radius:12px;background:var(--s1);border:1px solid var(--line);font-weight:700;font-size:14px;color:var(--soft)}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .note{font-size:12px;color:var(--soft);margin:14px 2px 0}
-</style>
-<section class="view" id="v-luz">
-  <div class="vh"><h3>Luz</h3><span>PVPC · €/kWh</span></div>
-  <div class="seg"><button id="d-hoy" aria-pressed="true">Hoy</button><button id="d-man" aria-pressed="false">Mañana</button></div>
-  <div class="luzcard" id="luz"></div>
-</section>
-
-<style>
+.qr{display:none}
 .cta{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:22px;padding:15px;border-radius:18px;background:#1f9d55;color:#fff;font-weight:800;text-decoration:none}
 .share{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;padding:14px;border-radius:18px;background:var(--s2);color:var(--ink);font-weight:700;text-decoration:none;border:1px solid var(--line)}
 .legal{font-size:11.5px;color:var(--soft);text-align:center;margin:12px 6px 0;line-height:1.5}
 .legal a{color:var(--soft)}
-nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));width:min(528px,calc(100% - 28px));display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:6px;border-radius:22px;background:rgba(28,31,39,.86);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--line);z-index:5}
-nav button{min-height:50px;border-radius:16px;font-size:13px;font-weight:700;color:var(--soft);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
-nav button span{font-size:19px;line-height:1}
-nav button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+nav.bot{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));width:min(528px,calc(100% - 28px));display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:6px;border-radius:22px;background:rgba(28,31,39,.86);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--line);z-index:5}
+nav.bot button,.tabs button{min-height:50px;border-radius:16px;font-size:13px;font-weight:700;color:var(--soft);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+nav.bot button span,.tabs button span{font-size:19px;line-height:1}
+nav.bot button[aria-selected=true],.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+
+/* ---------- tableta y ordenador: mapa grande + panel lateral */
+@media (min-width:900px){
+  html,body{height:100%;overflow:hidden}
+  body{display:flex;flex-direction:column}
+  .top{max-width:none;width:100%;padding:14px 22px;border-bottom:1px solid var(--line);margin:0}
+  .brand small{display:inline;font-size:13px;font-weight:600;color:var(--soft);letter-spacing:0;margin-left:12px}
+  .app{max-width:none;margin:0;padding:0;flex:1;display:grid;grid-template-columns:minmax(0,1fr) 380px;grid-template-rows:minmax(0,1fr);min-height:0}
+  .side{display:block;overflow-y:auto;border-left:1px solid var(--line);padding:16px 16px 24px;scrollbar-width:thin}
+  #mapwrap{order:0;margin:0;height:100%;padding:14px}
+  .side{order:1}
+  .mapbox{height:100%;border-radius:24px}
+  body.v-luz #mapwrap{display:block}
+  .tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:5px;border-radius:18px;background:var(--s1);border:1px solid var(--line);margin-bottom:14px}
+  .tabs button{min-height:44px;flex-direction:row;gap:6px;font-size:14px;border-radius:13px}
+  .tabs button span{font-size:16px}
+  nav.bot{display:none}
+  .vh{display:none}
+  .qr{display:flex;align-items:center;gap:14px;margin-top:18px;padding:14px;border-radius:18px;background:var(--s1);border:1px solid var(--line)}
+  .qr img{width:96px;height:96px;background:#fff;border-radius:10px;padding:6px;flex:none}
+  .qr b{display:block;font-size:15px}
+  .qr span{font-size:13px;color:var(--soft)}
+  .cta{margin-top:10px}
+  .search{right:auto;width:340px}
+  .hint{font-size:12px;display:block}
+}
+@media (min-width:1300px){.app{grid-template-columns:minmax(0,1fr) 420px}.brand{font-size:28px}}
 </style>
-<a class="cta" href="https://whatsapp.com/channel/0029VbDjAQFBVJlCqDfpDZ2p">🔔 Síguenos gratis · Madrid en 1 Minuto</a>
-<a class="share" id="share" href="#">📲 Compartir con un amigo</a>
-<p class="legal">Datos oficiales: <a href="https://www.crtm.es">Consorcio Regional de Transportes de Madrid</a> (avisos y datos abiertos) y <a href="https://www.ree.es">Red Eléctrica de España</a> (PVPC). Se actualiza cada ~10 min. Mapa de elaboración propia, no es el plano oficial de Metro. Información orientativa: ante cualquier duda, manda la fuente oficial. Hecho con ayuda de IA.</p>
-</main>
-<nav role="tablist">
+</head>
+<body>
+<header class="top">
+  <div class="brand">Madrid <span>Ahora</span><small>Metro · Cercanías · Luz en directo — por Madrid en 1 Minuto</small></div>
+  <div class="live" id="live"><i></i><span id="upd">Cargando…</span></div>
+</header>
+
+<div class="app">
+  <section id="mapwrap" aria-label="Mapa">
+    <div class="mapbox" id="map">
+      <div class="search"><input id="q" type="search" placeholder="Busca tu estación…" autocomplete="off" aria-label="Buscar estación"><div class="res" id="res"></div></div>
+      <div class="ctl"><button id="zin" aria-label="Acercar">+</button><button id="zout" aria-label="Alejar">−</button><button class="all" id="zall">Ver todo</button></div>
+      <div class="chips" id="chips"><button data-n="metro" aria-pressed="true">Metro</button><button data-n="cercanias" aria-pressed="false">Cercanías</button><button data-n="todo" aria-pressed="false">Todo</button></div>
+      <span class="hint">Mapa propio · datos CRTM</span>
+      <div class="tip" id="tip"></div>
+    </div>
+  </section>
+
+  <aside class="side">
+    <div id="summary">
+      <section class="fav empty" id="fav">⭐ Marca tu línea con la estrella y la verás siempre aquí</section>
+      <section class="modes" id="modes" aria-label="Estado por modo de transporte"></section>
+    </div>
+    <div id="panel">
+      <div class="tabs" role="tablist">
+        <button role="tab" data-v="metro" aria-selected="true"><span>🚇</span>Metro</button>
+        <button role="tab" data-v="cercanias" aria-selected="false"><span>🚆</span>Cercanías</button>
+        <button role="tab" data-v="luz" aria-selected="false"><span>⚡</span>Luz</button>
+      </div>
+      <section class="view on" id="v-metro">
+        <div class="vh"><h3>Metro</h3><span>Toca tu línea</span></div>
+        <div class="list" id="list-metro"></div>
+      </section>
+      <section class="view" id="v-cercanias">
+        <div class="vh"><h3>Cercanías</h3><span>Toca tu línea</span></div>
+        <div class="list" id="list-cercanias"></div>
+        <div class="other" id="other"></div>
+      </section>
+      <section class="view" id="v-luz">
+        <div class="vh"><h3>Luz</h3><span>PVPC · €/kWh</span></div>
+        <div class="seg"><button id="d-hoy" aria-pressed="true">Hoy</button><button id="d-man" aria-pressed="false">Mañana</button></div>
+        <div class="luzcard" id="luz"></div>
+      </section>
+      <div class="qr"><img src="qr.svg" alt="Código QR del canal de WhatsApp Madrid en 1 Minuto"><div><b>📱 Síguenos en WhatsApp</b><span>Apunta la cámara del móvil al código y recibe cada mañana lo que pasa en Madrid.</span></div></div>
+      <a class="cta" href="https://whatsapp.com/channel/0029VbDjAQFBVJlCqDfpDZ2p" target="_blank" rel="noopener">🔔 Síguenos gratis · Madrid en 1 Minuto</a>
+      <a class="share" id="share" href="#" target="_blank" rel="noopener">📲 Compartir con un amigo</a>
+      <p class="legal">Datos oficiales: <a href="https://www.crtm.es" target="_blank" rel="noopener">Consorcio Regional de Transportes de Madrid</a> (avisos y datos abiertos) y <a href="https://www.ree.es" target="_blank" rel="noopener">Red Eléctrica de España</a> (PVPC). Se actualiza cada ~10 min. Mapa de elaboración propia, no es el plano oficial de Metro. Información orientativa: ante cualquier duda, manda la fuente oficial. Hecho con ayuda de IA.</p>
+    </div>
+  </aside>
+</div>
+
+<nav class="bot" role="tablist">
   <button role="tab" data-v="metro" aria-selected="true"><span>🚇</span>Metro</button>
   <button role="tab" data-v="cercanias" aria-selected="false"><span>🚆</span>Cercanías</button>
   <button role="tab" data-v="luz" aria-selected="false"><span>⚡</span>Luz</button>
@@ -162,78 +245,158 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const LCOL={verde:"#2bd37a",amarillo:"#ffb020",rojo:"#ff4d4d"};
 const MODES=[["metro","🚇","Metro"],["cercanias","🚆","Cercanías"],["emt","🚌","EMT"],["interurbanos","🚍","Interurb."],["ligero","🚊","Ligero"]];
 const DARK=new Set(["3","5","8","R","C5","C10"]);
-let NET=null,LIVE=null,fav=null,day="hoy";
+const SVGNS="http://www.w3.org/2000/svg";
+let NET=null,LIVE=null,fav=null,day="hoy",view="metro",net="metro",selLine=null;
 try{fav=localStorage.getItem("mi_linea")}catch(e){}
-const norm=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
+const norm=s=>String(s).normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
+const SMALL=new Set(["de","del","la","las","los","el","y","e"]);
+const nice=s=>String(s).toLowerCase().split(/(\s|-)/).map((w,i)=>(i&&SMALL.has(w))?w:/^[ivx]+$/.test(w)&&w.length>1?w.toUpperCase():w.charAt(0).toUpperCase()+w.slice(1)).join("");
+const wide=()=>matchMedia("(min-width:900px)").matches;
 function avisosFor(mode,id){return (LIVE?.transport?.avisos||[]).filter(a=>a.mode===mode&&(a.lines||[]).map(x=>x.toUpperCase()).includes(String(id).toUpperCase()))}
 function lineOf(mode,id){return NET?.lines.find(l=>l.mode===mode&&l.id===id)}
 function badge(mode,id,col,big){const k=DARK.has(id)||col.toLowerCase()==="#ffffff";return `<span class="badge ${k?"k":""} ${mode==="cercanias"?"sq":""}" style="background:${col};${id==="R"?"box-shadow:inset 0 0 0 3px #1d3c8c;":""}${big?"width:52px;height:52px;font-size:22px":""}">${esc(id)}</span>`}
+function mini(mode,id){const l=lineOf(mode,id);const col=l?l.color:"#555";const k=DARK.has(id)||col.toLowerCase()==="#ffffff";return `<span class="mini ${k?"k":""} ${mode==="cercanias"?"sq":""}" style="background:${col}">${esc(id)}</span>`}
 
-// ---------- mapa
-const maps={};
-function project(stations){
-  let a=Infinity,b=-Infinity,c=Infinity,d=-Infinity;
-  Object.values(stations).forEach(s=>{a=Math.min(a,s.lon);b=Math.max(b,s.lon);c=Math.min(c,s.lat);d=Math.max(d,s.lat)});
-  const k=Math.cos(40.42*Math.PI/180),W=1000,H=1000,sx=(b-a)*k,sy=d-c,sc=Math.min(W/sx,H/sy)*0.92;
-  const ox=(W-sx*sc)/2,oy=(H-sy*sc)/2;
-  return (lon,lat)=>[ox+(lon-a)*k*sc,oy+(d-lat)*sc];
+// ======================= MAPA (zoom, arrastre, búsqueda)
+const box=$("map");let svg,g,STN=[],P,HOME={},vb={x:0,y:0,w:1000,h:1000},anim=null;
+function makeProjection(){
+  let a=1e9,b=-1e9,c=1e9,d=-1e9;
+  ["metro","cercanias"].forEach(m=>Object.values(NET.stations[m]).forEach(s=>{a=Math.min(a,s.lon);b=Math.max(b,s.lon);c=Math.min(c,s.lat);d=Math.max(d,s.lat)}));
+  const k=Math.cos(40.42*Math.PI/180),sc=1000/Math.max((b-a)*k,d-c);
+  P=(lon,lat)=>[(lon-a)*k*sc,(d-lat)*sc];
 }
-function drawMap(mode){
-  const box=$("map-"+mode);const lines=NET.lines.filter(l=>l.mode===mode);const st=NET.stations[mode];
-  const P=project(st);
-  const sw=mode==="metro"?5:4;
-  let paths="",stns="",lbls="";
-  lines.forEach(l=>l.paths.forEach(p=>{const d=p.pts.map((q,i)=>{const [x,y]=P(q[0],q[1]);return (i?"L":"M")+x.toFixed(1)+" "+y.toFixed(1)}).join("");
-    paths+=`<path class="ln-path" data-l="${esc(l.id)}" d="${d}" stroke="${l.color}" stroke-width="${sw}"/>`}));
-  const alertNames=new Set();(LIVE?.transport?.avisos||[]).filter(a=>a.mode===mode).forEach(a=>{const t=norm(a.title);Object.values(st).forEach(s=>{const n=norm(s.name);if(n.length>3&&t.includes(n))alertNames.add(s.name)})});
-  Object.entries(st).forEach(([id,s])=>{const [x,y]=P(s.lon,s.lat);const cls=s.lines.map(x=>"l-"+x).join(" ");
-    const al=alertNames.has(s.name);
-    stns+=`<circle class="stn ${cls}" data-ls="${esc(s.lines.join(","))}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${al?5:2.6}" fill="${al?"#ffb020":"#fff"}"/>`;
-    if(al)stns+=`<circle class="alert-dot" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5"/>`;
-    lbls+=`<text class="lbl" data-ls="${esc(s.lines.join(","))}" x="${(x+6).toFixed(1)}" y="${(y+3).toFixed(1)}">${esc(s.name)}</text>`});
-  box.insertAdjacentHTML("afterbegin",`<svg viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid meet" aria-label="Mapa de ${mode}"><g id="mapg-${mode}">${paths}${stns}${lbls}</g></svg>`);
-  maps[mode]={P,box};
-  $("reset-"+mode).onclick=()=>select(mode,null);
-  box.querySelector("svg").addEventListener("click",e=>{const p=e.target.closest(".ln-path");if(p)select(mode,p.dataset.l,true)});
+function bbox(pts,pad){let a=1e9,b=1e9,c=-1e9,d=-1e9;pts.forEach(([x,y])=>{a=Math.min(a,x);b=Math.min(b,y);c=Math.max(c,x);d=Math.max(d,y)});const w=Math.max(c-a,8),h=Math.max(d-b,8),p=Math.max(w,h)*(pad??.08);return{x:a-p,y:b-p,w:w+2*p,h:h+2*p}}
+function stationAlerts(mode,name){const n=norm(name);if(n.length<4)return[];return (LIVE?.transport?.avisos||[]).filter(a=>a.mode===mode&&norm(a.title).includes(n))}
+function drawMap(){
+  box.querySelector("svg")?.remove();makeProjection();STN=[];
+  let lines="",dots="",lbls="";
+  ["cercanias","metro"].forEach(mode=>{
+    NET.lines.filter(l=>l.mode===mode).forEach(l=>l.paths.forEach(p=>{
+      const d=p.pts.map((q,i)=>{const [x,y]=P(q[0],q[1]);return (i?"L":"M")+x.toFixed(2)+" "+y.toFixed(2)}).join("");
+      lines+=`<path class="ln n-${mode}" data-m="${mode}" data-l="${esc(l.id)}" d="${d}" stroke="${l.color}" stroke-width="${mode==="metro"?4.5:3.5}"/>`}));
+    Object.entries(NET.stations[mode]).forEach(([id,s])=>{
+      const [x,y]=P(s.lon,s.lat),al=stationAlerts(mode,s.name);
+      const o={id,mode,name:nice(s.name),raw:s.name,lines:s.lines,x,y,al};STN.push(o);
+      const i=STN.length-1,cls=s.lines.map(v=>"l-"+mode+"-"+v).join(" ");
+      dots+=`<circle class="stn n-${mode} ${cls} ${s.lines.length>1?"x":""} ${al.length?"al":""}" data-i="${i}" cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="1"/>`;
+      if(al.length)dots+=`<circle class="pulse n-${mode} ${cls}" cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="1"/>`;
+      lbls+=`<text class="lbl n-${mode} ${cls}" x="${x.toFixed(2)}" y="${y.toFixed(2)}">${esc(o.name)}</text>`});
+  });
+  ["metro","cercanias"].forEach(m=>{HOME[m]=bbox(STN.filter(s=>s.mode===m).map(s=>[s.x,s.y]))});
+  HOME.todo=bbox(STN.map(s=>[s.x,s.y]),.03);
+  box.insertAdjacentHTML("afterbegin",`<svg viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Mapa de Metro y Cercanías de Madrid"><g>${lines}${dots}${lbls}</g></svg>`);
+  svg=box.querySelector("svg");g=svg.querySelector("g");
+  setNet(net,true);
 }
-function select(mode,id,scroll){
-  const m=maps[mode];if(!m)return;const svg=m.box.querySelector("svg"),g=svg.querySelector("g");
-  svg.classList.toggle("dim",!!id);m.box.querySelector(".reset").style.display=id?"block":"none";
-  svg.querySelectorAll(".ln-path").forEach(p=>p.classList.toggle("sel",p.dataset.l===id));
-  svg.querySelectorAll(".stn,.lbl").forEach(s=>s.classList.toggle("sel",!!id&&s.dataset.ls.split(",").includes(id)));
-  if(id){const bb=[...svg.querySelectorAll(".ln-path.sel")].reduce((a,p)=>{const b=p.getBBox();return[Math.min(a[0],b.x),Math.min(a[1],b.y),Math.max(a[2],b.x+b.width),Math.max(a[3],b.y+b.height)]},[1e9,1e9,-1e9,-1e9]);
-    const w=bb[2]-bb[0],h=bb[3]-bb[1],s=Math.min(3.2,0.8*1000/Math.max(w,h,120)),cx=(bb[0]+bb[2])/2,cy=(bb[1]+bb[3])/2;
-    g.style.transform=`translate(${500-cx*s}px,${500-cy*s}px) scale(${s})`;g.querySelectorAll(".ln-path").forEach(p=>p.style.strokeWidth=(p.classList.contains("sel")?7:4)/s);
-    g.querySelectorAll(".lbl").forEach(t=>t.style.fontSize=(10/s*1.4)+"px");
-    const det=$("d-"+mode+"-"+id);if(det&&!det.classList.contains("on"))openDet(mode,id);
-    if(scroll)$("list-"+mode).scrollIntoView({behavior:"smooth",block:"nearest"});
-  }else{g.style.transform="";g.querySelectorAll(".ln-path").forEach(p=>p.style.strokeWidth="")}
+function upp(){const r=box.getBoundingClientRect();return Math.max(vb.w/r.width,vb.h/r.height)||1}
+function rescale(){
+  if(!svg)return;const u=upp(),z=(HOME[net]||HOME.todo).w/vb.w;
+  svg.querySelectorAll(".stn").forEach(c=>{c.setAttribute("r",(c.classList.contains("al")?4.6:c.classList.contains("x")?3.4:2.3)*u*Math.min(1.7,Math.max(.8,z/3)))});
+  svg.querySelectorAll(".pulse").forEach(c=>c.setAttribute("r",6*u));
+  svg.classList.toggle("zoomed",z>=(net==="metro"?3.2:5));
+  const fs=11.5*u;svg.querySelectorAll(".lbl").forEach(t=>{t.setAttribute("font-size",fs);t.setAttribute("stroke-width",3.2*u);t.setAttribute("dx",6*u);t.setAttribute("dy",3.5*u)});
+  $("zall").classList.toggle("on",z>1.15||!!selLine);
+}
+function setVB(v){vb=v;svg.setAttribute("viewBox",`${v.x} ${v.y} ${v.w} ${v.h}`);rescale();moveTip()}
+function fit(r){const R=box.getBoundingClientRect(),ar=R.width/R.height;let {x,y,w,h}=r;if(w/h<ar){const nw=h*ar;x-=(nw-w)/2;w=nw}else{const nh=w/ar;y-=(nh-h)/2;h=nh}return{x,y,w,h}}
+function fly(to,ms=550){
+  cancelAnimationFrame(anim);const from={...vb},t0=performance.now();const e=t=>1-Math.pow(1-t,3);
+  const step=now=>{const t=Math.min(1,(now-t0)/ms),k=e(t);setVB({x:from.x+(to.x-from.x)*k,y:from.y+(to.y-from.y)*k,w:from.w+(to.w-from.w)*k,h:from.h+(to.h-from.h)*k});if(t<1)anim=requestAnimationFrame(step)};
+  if(matchMedia("(prefers-reduced-motion:reduce)").matches)setVB(to);else anim=requestAnimationFrame(step);
+}
+function setNet(n,instant){
+  net=n;document.querySelectorAll("#chips button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.n===n));
+  if(!svg)return;
+  svg.querySelectorAll(".n-metro").forEach(e=>e.style.display=n==="cercanias"?"none":"");
+  svg.querySelectorAll(".n-cercanias").forEach(e=>e.style.display=n==="metro"?"none":"");
+  const to=fit(HOME[n]);instant?setVB(to):fly(to);
+}
+function zoomAt(f,cx,cy){const nw=Math.min(Math.max(vb.w*f,HOME.todo.w/90),HOME.todo.w*1.4),k=nw/vb.w;cancelAnimationFrame(anim);setVB({x:cx-(cx-vb.x)*k,y:cy-(cy-vb.y)*k,w:nw,h:vb.h*k})}
+function toSvg(clientX,clientY){const p=svg.createSVGPoint();p.x=clientX;p.y=clientY;return p.matrixTransform(svg.getScreenCTM().inverse())}
+box.addEventListener("wheel",e=>{if(!svg)return;e.preventDefault();const p=toSvg(e.clientX,e.clientY);zoomAt(Math.exp(e.deltaY*(e.ctrlKey?.01:.0018)),p.x,p.y)},{passive:false});
+const ptr=new Map();let moved=0,pinch=null;
+box.addEventListener("pointerdown",e=>{if(e.target.closest(".search,.ctl,.chips,.tip"))return;ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=0;box.setPointerCapture?.(e.pointerId);box.classList.add("drag");
+  if(ptr.size===2){const [a,b]=[...ptr.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y)}}});
+box.addEventListener("pointermove",e=>{
+  if(!ptr.has(e.pointerId)){hover(e);return}
+  const prev=ptr.get(e.pointerId),cur={x:e.clientX,y:e.clientY};ptr.set(e.pointerId,cur);
+  if(ptr.size===1){const u=upp(),dx=(cur.x-prev.x)*u,dy=(cur.y-prev.y)*u;moved+=Math.abs(cur.x-prev.x)+Math.abs(cur.y-prev.y);cancelAnimationFrame(anim);setVB({...vb,x:vb.x-dx,y:vb.y-dy})}
+  else if(ptr.size===2&&pinch){const [a,b]=[...ptr.values()],d=Math.hypot(a.x-b.x,a.y-b.y),m=toSvg((a.x+b.x)/2,(a.y+b.y)/2);moved+=99;zoomAt(pinch.d/d,m.x,m.y);pinch.d=d}
+});
+const up=e=>{ptr.delete(e.pointerId);if(ptr.size<2)pinch=null;if(!ptr.size)box.classList.remove("drag")};
+box.addEventListener("pointerup",up);box.addEventListener("pointercancel",up);
+box.addEventListener("click",e=>{if(moved>6||!svg)return;if(e.target.closest(".search,.ctl,.chips,.tip"))return;
+  const c=e.target.closest(".stn");if(c){showTip(STN[+c.dataset.i],true);return}
+  const p=e.target.closest(".ln");if(p){selectLine(p.dataset.m,p.dataset.l,true);return}
+  hideTip()});
+$("zin").onclick=()=>zoomAt(1/1.6,vb.x+vb.w/2,vb.y+vb.h/2);
+$("zout").onclick=()=>zoomAt(1.6,vb.x+vb.w/2,vb.y+vb.h/2);
+$("zall").onclick=()=>{selectLine(null);hideTip();setNet(net)};
+$("chips").onclick=e=>{const b=e.target.closest("button");if(b){selectLine(null);setNet(b.dataset.n)}};
+addEventListener("resize",()=>{if(svg)setVB(fit(vb))});
+
+// --- tooltip de estación
+let tipSt=null,tipPin=false;
+function tipHTML(s){const al=s.al;
+  return `<b>${esc(s.name)}</b><div class="bs">${s.lines.map(l=>mini(s.mode,l)).join("")}<span style="color:var(--soft);font-size:12px;margin-left:4px">${s.mode==="metro"?"Metro":"Cercanías"}</span></div>`+
+   (al.length?al.slice(0,2).map(a=>`<div class="w">⚠️ ${esc(a.title)}</div>`).join(""):`<div class="ok">✅ Sin avisos en esta estación</div>`)}
+function moveTip(){if(!tipSt)return;const t=$("tip"),R=box.getBoundingClientRect(),m=svg.getScreenCTM(),px=tipSt.x*m.a+m.e-R.left,py=tipSt.y*m.d+m.f-R.top;
+  if(px<-20||py<-20||px>R.width+20||py>R.height+20){t.classList.remove("on");return}t.classList.add("on");
+  const w=t.offsetWidth,h=t.offsetHeight;t.style.left=Math.min(Math.max(8,px-w/2),R.width-w-8)+"px";t.style.top=(py-h-14<56?py+16:py-h-14)+"px"}
+function showTip(s,pin){tipSt=s;tipPin=!!pin;const t=$("tip");t.innerHTML=tipHTML(s);t.classList.toggle("pin",tipPin);moveTip()}
+function hideTip(){tipSt=null;tipPin=false;$("tip").classList.remove("on")}
+function hover(e){if(e.pointerType!=="mouse"||tipPin)return;const c=e.target.closest?.(".stn");if(c)showTip(STN[+c.dataset.i]);else if(tipSt)hideTip()}
+
+// --- búsqueda
+let hits=[],hi=0;
+$("q").addEventListener("input",()=>{const q=norm($("q").value.trim());const r=$("res");if(q.length<2){r.classList.remove("on");hits=[];return}
+  const seen=new Set();hits=STN.filter(s=>norm(s.name).includes(q)).sort((a,b)=>(norm(a.name).startsWith(q)?0:1)-(norm(b.name).startsWith(q)?0:1)||a.name.localeCompare(b.name)).filter(s=>{const k=s.mode+norm(s.name);if(seen.has(k))return false;seen.add(k);return true}).slice(0,8);hi=0;
+  r.innerHTML=hits.length?hits.map((s,i)=>`<button data-i="${i}" class="${i?"":"act"}"><span>${esc(s.name)}${s.al.length?" ⚠️":""}</span><span class="bs" style="display:flex;gap:3px">${s.lines.slice(0,4).map(l=>mini(s.mode,l)).join("")}</span></button>`).join(""):`<button disabled>Sin resultados</button>`;r.classList.add("on")});
+$("q").addEventListener("keydown",e=>{if(!hits.length)return;if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();hi=(hi+(e.key==="ArrowDown"?1:-1)+hits.length)%hits.length;[...$("res").children].forEach((b,i)=>b.classList.toggle("act",i===hi))}if(e.key==="Enter"){e.preventDefault();goStation(hits[hi])}if(e.key==="Escape"){$("res").classList.remove("on")}});
+$("res").onclick=e=>{const b=e.target.closest("button[data-i]");if(b)goStation(hits[+b.dataset.i])};
+function goStation(s){if(!s)return;$("res").classList.remove("on");$("q").value=s.name;$("q").blur();selectLine(null);
+  if(net!=="todo"&&net!==s.mode)setNet(s.mode,true);
+  const w=(HOME.metro.w)/7;fly(fit({x:s.x-w/2,y:s.y-w/2,w,h:w}));setTimeout(()=>showTip(s,true),580)}
+document.addEventListener("click",e=>{if(!e.target.closest(".search"))$("res").classList.remove("on")});
+
+// --- selección de línea
+function selectLine(mode,id,fromMap){
+  selLine=id?mode+":"+id:null;if(!svg)return;
+  svg.classList.toggle("dim",!!id);
+  svg.querySelectorAll(".ln").forEach(p=>p.classList.toggle("sel",!!id&&p.dataset.m===mode&&p.dataset.l===id));
+  svg.querySelectorAll(".stn,.lbl,.pulse").forEach(s=>s.classList.toggle("sel",!!id&&s.classList.contains("l-"+mode+"-"+id)));
+  document.querySelectorAll(".row").forEach(r=>r.classList.toggle("sel",r.dataset.k===selLine));
+  if(id){if(net!=="todo"&&net!==mode)setNet(mode,true);
+    const l=lineOf(mode,id);const pts=[];l.paths.forEach(p=>p.pts.forEach(q=>pts.push(P(q[0],q[1]))));fly(fit(bbox(pts,.1)));
+    if(fromMap){if(view!==mode)show(mode);openDet(mode,id);document.querySelector(`.row[data-k="${CSS.escape(selLine)}"]`)?.scrollIntoView({behavior:"smooth",block:"nearest"})}
+  }
+  rescale();
 }
 
-// ---------- listas
+// ======================= LISTAS
 function openDet(mode,id){document.querySelectorAll(`#list-${mode} .det`).forEach(x=>x.classList.remove("on"));const d=$("d-"+mode+"-"+id);if(d)d.classList.add("on")}
 function drawList(mode){
-  const el=$("list-"+mode);
-  let ls=NET.lines.filter(l=>l.mode===mode);
+  const el=$("list-"+mode);let ls=NET.lines.filter(l=>l.mode===mode);
   const order=x=>{const n=parseInt(String(x).replace(/\D/g,""));return isNaN(n)?99:n};
   ls.sort((a,b)=>(avisosFor(mode,b.id).length>0)-(avisosFor(mode,a.id).length>0)||order(a.id)-order(b.id)||String(a.id).localeCompare(b.id));
   el.innerHTML=ls.map(l=>{const av=avisosFor(mode,l.id),key=mode+":"+l.id;
-    return `<button class="row" data-l="${esc(l.id)}">${badge(mode,l.id,l.color)}<span class="nm"><b>${mode==="metro"?"Línea "+esc(l.id):"Cercanías "+esc(l.id)}</b><span>${esc(l.name||"")}</span></span><span style="display:flex;align-items:center"><span class="st ${av.length?"w":"ok"}">${av.length?av.length+" aviso"+(av.length>1?"s":""):"Normal"}</span><span class="star ${fav===key?"on":""}" data-star="${esc(key)}" role="button" aria-label="Marcar como mi línea">★</span></span></button>
+    return `<button class="row ${selLine===key?"sel":""}" data-l="${esc(l.id)}" data-k="${esc(key)}">${badge(mode,l.id,l.color)}<span class="nm"><b>${mode==="metro"?"Línea "+esc(l.id):"Cercanías "+esc(l.id)}</b><span>${esc(l.name||"")}</span></span><span style="display:flex;align-items:center"><span class="st ${av.length?"w":"ok"}">${av.length?av.length+" aviso"+(av.length>1?"s":""):"Normal"}</span><span class="star ${fav===key?"on":""}" data-star="${esc(key)}" role="button" aria-label="Marcar como mi línea">★</span></span></button>
     <div class="det" id="d-${mode}-${esc(l.id)}">${av.length?`<ul>${av.map(a=>`<li>⚠️ ${esc(a.title)} · <a href="${esc(a.url)}" target="_blank" rel="noopener">aviso oficial ↗</a></li>`).join("")}</ul>`:"✅ Sin avisos oficiales en este momento."}</div>`}).join("");
   el.onclick=e=>{const s=e.target.closest("[data-star]");if(s){e.stopPropagation();fav=fav===s.dataset.star?null:s.dataset.star;try{fav?localStorage.setItem("mi_linea",fav):localStorage.removeItem("mi_linea")}catch(err){}drawList("metro");drawList("cercanias");drawFav();return}
     const r=e.target.closest(".row");if(!r)return;const id=r.dataset.l;const d=$("d-"+mode+"-"+id);const was=d.classList.contains("on");
-    document.querySelectorAll(`#list-${mode} .det`).forEach(x=>x.classList.remove("on"));if(!was){d.classList.add("on");select(mode,id);$("map-"+mode).scrollIntoView({behavior:"smooth",block:"start"})}else select(mode,null)};
+    document.querySelectorAll(`#list-${mode} .det`).forEach(x=>x.classList.remove("on"));
+    if(!was){d.classList.add("on");selectLine(mode,id);if(!wide())$("mapwrap").scrollIntoView({behavior:"smooth",block:"start"})}else{selectLine(null);setNet(net)}};
 }
-function drawFav(){const el=$("fav");if(!fav||!NET){el.className="fav empty";el.innerHTML="⭐ Marca tu línea con la estrella y la verás siempre aquí";return}
+function drawFav(){const el=$("fav");if(!fav||!NET){el.className="fav empty";el.innerHTML="⭐ Marca tu línea con la estrella y la verás siempre aquí";el.onclick=null;return}
   const [mode,id]=fav.split(":");const l=lineOf(mode,id);if(!l){el.className="fav empty";return}
   const av=avisosFor(mode,id);el.className="fav";
   el.innerHTML=`${badge(mode,id,l.color,1)}<div><small>⭐ MI LÍNEA</small><b style="color:${av.length?"var(--amber)":"var(--green)"}">${av.length?"⚠️ Tiene avisos hoy":"✅ Sin avisos"}</b><p>${av.length?esc(av[0].title):(mode==="metro"?"Línea ":"Cercanías ")+esc(id)}</p></div>`;
-  el.onclick=()=>{show(mode);setTimeout(()=>{openDet(mode,id);select(mode,id)},50)}}
-function drawModes(){const lv=LIVE?.transport?.levels||{};$("modes").innerHTML=MODES.map(([k,e,n])=>`<div class="mode"><b>${e}</b><span>${n}</span><i style="background:${LCOL[lv[k]]||"#3a3e49"}"></i></div>`).join("")}
+  el.onclick=()=>{show(mode);setTimeout(()=>{openDet(mode,id);selectLine(mode,id)},50)}}
+function drawModes(){const lv=LIVE?.transport?.levels||{};$("modes").innerHTML=MODES.map(([k,e,n])=>`<div class="mode" title="${n}: ${esc(lv[k]||"sin dato")}"><b>${e}</b><span>${n}</span><i style="background:${LCOL[lv[k]]||"#3a3e49"}"></i></div>`).join("")}
 function drawOther(){const av=(LIVE?.transport?.avisos||[]).filter(a=>a.mode==="emt"||a.mode==="interurbanos");
   $("other").innerHTML=`<b>🚌 Autobuses: ${av.length} avisos</b>${av.slice(0,12).map(a=>`<a href="${esc(a.url)}" target="_blank" rel="noopener">${a.mode==="emt"?"EMT":"Interurbano"} · ${esc(a.title)} ↗</a>`).join("")||"Sin avisos"}`}
 
-// ---------- luz
+// ======================= LUZ
 function drawLuz(){
   const L=LIVE?.luz||{},d=day==="hoy"?L.today:L.tomorrow,el=$("luz");
   if(!d){el.innerHTML=`<p>${day==="hoy"?"Sin datos de hoy todavía.":"Red Eléctrica publica los precios de mañana hacia las 20:15. ¡Vuelve después!"}</p>`;return}
@@ -247,34 +410,41 @@ function drawLuz(){
   let best=0,bs=1e9;for(let i=6;i<=21;i++){const s=v[i]+v[i+1]+v[i+2];if(s<bs){bs=s;best=i}}
   el.innerHTML=`<div class="now"><div class="ring" style="background:conic-gradient(${C[0]} ${Math.max(8,pct)}%,#262a33 0)"><div><b>${f(v[h])}</b><small>€/kWh</small></div></div>
    <div><h4 style="color:${C[0]}">${day==="hoy"?"Ahora · ":"Mañana · "}${C[1]}</h4><p>${day==="hoy"?`${h}:00–${h+1}:00 · `:"La hora más barata · "}${C[2]}</p></div></div>
-   <svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-label="Precio de la luz por horas"><defs><linearGradient id="g" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffb020" stop-opacity=".35"/><stop offset="1" stop-color="#ffb020" stop-opacity="0"/></linearGradient></defs>
-    <path d="${path} L${x(23)} ${H} L${x(0)} ${H} Z" fill="url(#g)"/><path d="${path}" fill="none" stroke="#ffb020" stroke-width="2.5"/>
+   <svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-label="Precio de la luz por horas"><defs><linearGradient id="gl" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffb020" stop-opacity=".35"/><stop offset="1" stop-color="#ffb020" stop-opacity="0"/></linearGradient></defs>
+    <path d="${path} L${x(23)} ${H} L${x(0)} ${H} Z" fill="url(#gl)"/><path d="${path}" fill="none" stroke="#ffb020" stroke-width="2.5"/>
     <circle cx="${x(iMin)}" cy="${y(min)}" r="6" fill="#2bd37a" stroke="#14161c" stroke-width="3"/><circle cx="${x(iMax)}" cy="${y(max)}" r="6" fill="#ff4d4d" stroke="#14161c" stroke-width="3"/>
     ${day==="hoy"?`<line x1="${x(h)}" x2="${x(h)}" y1="0" y2="${H}" stroke="#fff" stroke-opacity=".5" stroke-dasharray="3 4"/>`:""}</svg>
    <div class="ax"><span>0h</span><span>6h</span><span>12h</span><span>18h</span><span>24h</span></div>
    <div class="pair"><div><small>🟢 Más barata</small><b>${iMin}–${iMin+1} h</b><span>${f(min)} €/kWh</span></div><div><small>🔴 Más cara</small><b>${iMax}–${iMax+1} h</b><span>${f(max)} €/kWh</span></div></div>
    <div class="next">${v.map((q,i)=>(day!=="hoy"||i>=h)?`<div style="box-shadow:inset 0 -3px 0 ${lv(q)[0]}"><b>${i}h</b><span>${f(q)}</span></div>`:"").join("")}</div>
-   <div class="tip">💡 <b>Lavadora, lavavajillas, horno:</b> el mejor tramo de 3 horas (entre 6 y 24 h) es de <b>${best} a ${best+3} h</b>.</div>
+   <div class="tipluz">💡 <b>Lavadora, lavavajillas, horno:</b> el mejor tramo de 3 horas (entre 6 y 24 h) es de <b>${best} a ${best+3} h</b>.</div>
    <p class="note">PVPC sin impuestos · Red Eléctrica de España · ${esc(d.date)}</p>`;
 }
 $("d-hoy").onclick=()=>{day="hoy";$("d-hoy").setAttribute("aria-pressed","true");$("d-man").setAttribute("aria-pressed","false");drawLuz()};
 $("d-man").onclick=()=>{day="man";$("d-man").setAttribute("aria-pressed","true");$("d-hoy").setAttribute("aria-pressed","false");drawLuz()};
 
-// ---------- navegación
-function show(v){document.querySelectorAll("nav button").forEach(x=>x.setAttribute("aria-selected",x.dataset.v===v));document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));try{history.replaceState(null,"","#"+v)}catch(e){}}
-document.querySelector("nav").onclick=e=>{const b=e.target.closest("button");if(b){show(b.dataset.v);window.scrollTo({top:0,behavior:"smooth"})}};
-const sh=encodeURIComponent("Metro, Cercanías y luz en Madrid, en tiempo real 👉 "+location.href.split("#")[0]);
-$("share").href="https://wa.me/?text="+sh;
+// ======================= NAVEGACIÓN
+function show(v){view=v;document.querySelectorAll("[data-v]").forEach(x=>x.setAttribute("aria-selected",x.dataset.v===v));document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));
+  document.body.classList.toggle("v-luz",v==="luz");
+  if(v!=="luz"&&net!=="todo"&&net!==v){selectLine(null);setNet(v,!wide())}
+  if(v!=="luz"&&svg&&!wide())requestAnimationFrame(()=>setVB(fit(HOME[net])));
+  try{history.replaceState(null,"","#"+v)}catch(e){}}
+document.querySelectorAll("nav.bot,.tabs").forEach(n=>n.onclick=e=>{const b=e.target.closest("button[data-v]");if(b){show(b.dataset.v);if(!wide())window.scrollTo({top:0,behavior:"smooth"})}});
+$("share").href="https://wa.me/?text="+encodeURIComponent("Metro, Cercanías y luz en Madrid, en tiempo real 👉 https://madriden1minuto.github.io/");
 
-// ---------- datos
+// ======================= DATOS
+let first=true;
 async function load(){
   try{const [n,l]=await Promise.all([fetch("data/network.json",{cache:"no-cache"}).then(r=>r.json()),fetch("data/live.json?"+Date.now(),{cache:"no-store"}).then(r=>r.json())]);NET=n;LIVE=l}catch(e){$("upd").textContent="Sin conexión";return}
   const u=new Date(LIVE.updated),mins=Math.round((Date.now()-u)/60000);
-  $("upd").textContent=u.toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"})+(mins>30?" · hace "+mins+" min":"");
-  $("live").classList.toggle("stale",mins>30||LIVE.transport?.stale);
-  drawModes();["metro","cercanias"].forEach(m=>{$("map-"+m).querySelector("svg")?.remove();drawMap(m);drawList(m)});drawOther();drawFav();drawLuz();
+  $("upd").textContent=u.toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit",timeZone:"Europe/Madrid"})+(mins>30?" · hace "+mins+" min":"");
+  $("live").classList.toggle("stale",mins>30||!!LIVE.transport?.stale);
+  const keep=svg?{...vb}:null,keepSel=selLine;
+  drawModes();drawMap();drawList("metro");drawList("cercanias");drawOther();drawFav();drawLuz();
+  if(!first&&keep){setVB(keep);if(keepSel){const [m,i]=keepSel.split(":");selLine=keepSel;svg.classList.add("dim");svg.querySelectorAll(".ln").forEach(p=>p.classList.toggle("sel",p.dataset.m===m&&p.dataset.l===i));svg.querySelectorAll(".stn,.lbl,.pulse").forEach(s=>s.classList.toggle("sel",s.classList.contains("l-"+m+"-"+i)))}}
+  first=false;
 }
-const h0=location.hash.slice(1);if(["metro","cercanias","luz"].includes(h0))show(h0);
+const h0=location.hash.slice(1);if(["metro","cercanias","luz"].includes(h0)){view=h0;if(h0!=="luz")net=h0;show(h0)}
 load();setInterval(load,5*60*1000);
 }
 </script>
