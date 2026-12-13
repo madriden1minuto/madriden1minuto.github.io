@@ -1,0 +1,30 @@
+name: Comprobar y publicar la web
+on:
+  push:
+    branches: [main]
+    paths: ["docs/**", "scripts/**", "tests/**", ".github/workflows/check.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: check, cancel-in-progress: true }
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q playwright && python -m playwright install --with-deps chromium > /dev/null
+      - name: Datos actuales de la web
+        run: |
+          git fetch -q origin gh-pages || true
+          for f in live gratis; do git show origin/gh-pages:data/$f.json > docs/data/$f.json 2>/dev/null || true; done
+      - name: Pruebas automáticas
+        run: python tests/smoke.py docs
+      - name: Marcar como versión estable
+        run: git push -f origin HEAD:stable
+      - name: Publicar
+        env: { GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
+        run: bash scripts/deploy.sh
