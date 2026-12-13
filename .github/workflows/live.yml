@@ -2,32 +2,28 @@ name: Datos en vivo (cada 10 min)
 on:
   workflow_dispatch:
   schedule:
-    - cron: "*/10 * * * *"
+    - cron: "7 * * * *"
 permissions:
   contents: write
 concurrency: { group: live, cancel-in-progress: false }
 jobs:
   live:
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    timeout-minutes: 125
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: pip install -q requests beautifulsoup4
-      - name: Recoger avisos CRTM y precio luz REE
-        run: python scripts/live.py docs/data/live.json
-      - name: Guardar
+      - name: Bucle: actualizar cada 10 minutos durante ~2 horas
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          git config user.name "madrid-ahora-bot"
-          git config user.email "actions@users.noreply.github.com"
-          git add docs/data/live.json
-          git diff --cached --quiet || git commit -m "live $(date -u +%H:%M)"
-          git push || (git pull --rebase && git push)
-      - name: Copiar a gh-pages
-        run: |
-          git fetch --unshallow 2>/dev/null || true
-          git subtree split --prefix docs -b gh-pages-tmp
-          git push -f origin gh-pages-tmp:gh-pages
+          git fetch -q origin gh-pages || true
+          git show origin/gh-pages:data/live.json > docs/data/live.json 2>/dev/null || true
+          for i in $(seq 1 12); do
+            python scripts/live.py docs/data/live.json || echo "fallo de datos, se mantiene lo anterior"
+            git fetch -q origin main && git checkout -q origin/main -- docs/ ':!docs/data/live.json' 2>/dev/null || true
+            bash scripts/deploy.sh || echo "fallo al publicar"
+            [ "$i" -lt 12 ] && sleep 590
+          done

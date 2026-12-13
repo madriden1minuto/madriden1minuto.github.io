@@ -29,8 +29,10 @@ jobs:
           git add docs/data/network.json
           git diff --cached --quiet || git commit -m "Red actualizada $(date -u +%F)"
           git push
-      - name: Copiar a gh-pages
+      - name: Publicar
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          git fetch --unshallow 2>/dev/null || true
-          git subtree split --prefix docs -b gh-pages-tmp
-          git push -f origin gh-pages-tmp:gh-pages
+          git fetch -q origin gh-pages || true
+          git show origin/gh-pages:data/live.json > docs/data/live.json 2>/dev/null || true
+          bash scripts/deploy.sh
