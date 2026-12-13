@@ -68,6 +68,8 @@ def main(dst):
             a, b = fecha(e.get("dtstart", "")), fecha(e.get("dtend", "")) or fecha(e.get("dtstart", ""))
             if not a or not b or b < hoy or a > fin:
                 continue
+            if re.match(r"\s*(anulad|suspendid|aplazad|cancelad)", e.get("title") or "", re.I):
+                continue  # actos anulados o aplazados: no se muestran
             uid = str(e.get("id") or e.get("uid"))
             if uid in vistos:
                 continue

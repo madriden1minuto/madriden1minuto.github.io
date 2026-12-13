@@ -267,7 +267,7 @@ function gratisItems(){
       else if(gf==="manana")out.push({mu:1,m,lab:`${a}–${b}`,cls:"ts",ord:A,day:d});
       else if(gf==="finde")out.push({mu:1,m,lab:`${d===days[0]&&days.length>1?t("sat"):t("sun")} ${a}–${b}`,cls:"ts",ord:A+(d!==days[0]?2000:0),day:d})})}));
   // actividades
-  (GR?.items||[]).forEach(e=>{if(kids&&!e.n)return;if(S&&!isSeason(e,S))return;
+  (GR?.items||[]).forEach(e=>{if(/^\s*(anulad|suspendid|aplazad|cancelad)/i.test(e.t))return;if(kids&&!e.n)return;if(S&&!isSeason(e,S))return;
     days.forEach((d,di)=>{if(!evDay(e,d))return;const T=e.h&&/^\d{1,2}:\d{2}$/.test(e.h)&&e.h!=="00:00"&&e.h!=="0:00"?hm(e.h):null;
       if(gf==="ahora"){if(d!==today||T===null)return;const dt=T-N.min;if(dt<-60||dt>120)return;
         out.push({e,lab:dt<=0?t("started",{h:e.h}):t("starts_in",{m:fmtMin(dt)}),cls:dt<=0?"tg":"ts",ord:dt,day:d,now:dt<=0})}

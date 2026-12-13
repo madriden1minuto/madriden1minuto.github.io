@@ -54,6 +54,7 @@ async def web():
             await pg.click(f'{sel} button[data-v="gratis"]'); await pg.wait_for_timeout(1200)
             z = await pg.evaluate("window.__LMzoom ? window.__LMzoom() : 12")
             ok(z <= 15, f"[{nombre}] mapa bien encuadrado al volver de Precios a Gratis (zoom {z})")
+            ok("ANULADO" not in (await pg.inner_text("#glist")).upper(), f"[{nombre}] sin actos anulados")
             ok("00:00" not in await pg.inner_text("#glist"), f"[{nombre}] sin horas 00:00 falsas")
             await pg.click(f'{sel} button[data-v="cercanias"]'); await pg.wait_for_timeout(800)
             ok(await pg.locator("#list-cercanias .row").count() >= 8, f"[{nombre}] lista de Cercanías")
