@@ -57,6 +57,13 @@ async def web():
             ok(not mods, f"[{nombre}] módulos sin errores {mods}")
             ok(not errs, f"[{nombre}] sin errores de JavaScript {errs[:3]}")
             await ctx.close()
+        ctx = await b.new_context(viewport={"width": 1100, "height": 900}); pg = await ctx.new_page(); errs = []
+        pg.on("pageerror", lambda e: errs.append(str(e)))
+        await pg.goto(f"http://127.0.0.1:{PORT}/stickers/"); await pg.wait_for_timeout(1200)
+        await pg.click("#nophoto"); await pg.wait_for_timeout(1500)
+        ok(await pg.locator("#grid canvas").count() == 4, "[stickers] genera 4 stickers")
+        ok(not errs, f"[stickers] sin errores de JavaScript {errs[:3]}")
+        await ctx.close()
         await b.close()
 
 if __name__ == "__main__":

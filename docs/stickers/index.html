@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Crea tu sticker de Madrid · Madrid en 1 Minuto</title>
+<meta name="description" content="Haz una foto y crea stickers caricatura con frases de Madrid para WhatsApp. Tu foto no sale de tu móvil.">
+<meta property="og:title" content="🎨 Crea tu sticker de Madrid">
+<meta property="og:description" content="Tu foto + una frase madrileña = sticker caricatura para WhatsApp. Gratis y sin subir tu foto a ningún sitio.">
+<meta property="og:image" content="https://madriden1minuto.github.io/og.png">
+<meta property="og:url" content="https://madriden1minuto.github.io/stickers/">
+<meta name="theme-color" content="#0b0c10">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../icons/icon-192.png">
+<link rel="apple-touch-icon" href="../icons/apple-180.png">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800;900&family=Bangers&family=Luckiest+Guy&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="stickers.css?v=__V__">
+</head>
+<body>
+<header class="top">
+  <a class="back" href="../">← Madrid Ahora</a>
+  <div class="brand">Sticker <span>Madrid</span></div>
+</header>
+
+<main>
+  <section class="hero" id="step1">
+    <h1>Tu cara + una frase madrileña<br><span>= sticker caricatura</span></h1>
+    <p>Haz una foto o elige una de tu galería. La web recorta, te pone cabezón, la convierte en dibujo y le añade una frase. 🎲 ¿No te gusta? Genera otro.</p>
+    <div class="pick">
+      <label class="btn main">📸 Hacer foto<input id="cam" type="file" accept="image/*" capture="user" hidden></label>
+      <label class="btn">🖼️ Elegir de la galería<input id="gal" type="file" accept="image/*" hidden></label>
+      <button class="btn ghost" id="nophoto">✍️ Sin foto, solo frase</button>
+    </div>
+    <p class="priv">🔒 Tu foto <b>no sale de tu móvil</b>: todo se hace en tu dispositivo. No la guardamos ni la vemos.</p>
+  </section>
+
+  <section class="work" id="work" hidden>
+    <div class="status" id="status">Preparando…</div>
+    <div class="grid" id="grid"></div>
+    <div class="ctrls">
+      <button class="btn main" id="otro">🎲 Otros 4</button>
+      <button class="btn" id="cabezon">🤪 Más cabezón</button>
+      <button class="btn" id="newphoto">📸 Otra foto</button>
+    </div>
+    <div class="opts">
+      <div class="row"><b>Frase</b>
+        <div class="chips" id="cats"></div>
+      </div>
+      <div class="row"><input id="txt" maxlength="30" placeholder="…o escribe la tuya (máx. 30)"><select id="barrio" aria-label="Tu barrio"><option value="">Tu barrio…</option></select></div>
+      <div class="row"><b>Estilo</b><div class="chips" id="styles"></div></div>
+    </div>
+    <div class="sel" id="selbox" hidden>
+      <canvas id="big" width="512" height="512"></canvas>
+      <div class="acts">
+        <button class="btn main" id="share">📲 Enviar por WhatsApp</button>
+        <button class="btn" id="dl">⬇️ Descargar</button>
+      </div>
+      <details class="how"><summary>¿Cómo lo uso como sticker en WhatsApp?</summary>
+        <ol>
+          <li>Pulsa <b>⬇️ Descargar</b> (se guarda en tus fotos con fondo transparente).</li>
+          <li>En WhatsApp abre un chat → icono de stickers 😊 → <b>➕ Crear</b>.</li>
+          <li>Elige la imagen que acabas de guardar → <b>Enviar</b>. ¡Ya queda en tus stickers!</li>
+        </ol>
+      </details>
+    </div>
+  </section>
+
+  <a class="cta" href="https://whatsapp.com/channel/0029VbDjAQFBVJlCqDfpDZ2p" target="_blank" rel="noopener">🔔 Síguenos gratis · Madrid en 1 Minuto</a>
+  <p class="legal">Hecho con ayuda de IA. Recorte con MediaPipe (Apache 2.0), funcionando en tu propio dispositivo. Usa solo fotos tuyas o de personas que te den permiso.</p>
+</main>
+<script src="../vendor/selfie/selfie_segmentation.js"></script>
+<script src="stickers.js?v=__V__"></script>
+</body>
+</html>

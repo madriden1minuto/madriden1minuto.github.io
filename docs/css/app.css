@@ -263,3 +263,6 @@ body.v-gratis .chips,body.v-gratis .shell .ctl .all{display:none!important}
 .lb-tips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .lb-tips .lb-card p{margin:4px 0 0;font-size:14px;line-height:1.5}
 @media (max-width:1200px){.lb-top{grid-template-columns:repeat(2,minmax(0,1fr))}.lb-grid{grid-template-columns:repeat(8,minmax(0,1fr))}}
+
+.stk{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;margin-top:16px;padding:14px;border-radius:18px;background:linear-gradient(135deg,#3a1d4a,#1c1f27);border:1px solid #4b2a5e;color:var(--ink);text-decoration:none}
+.stk span{font-size:28px}.stk b{display:block;font-size:14.5px}.stk small{color:#cbbfd6;font-size:12.5px}.stk i{font-style:normal;font-size:20px;color:#ffcf33}

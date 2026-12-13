@@ -4,7 +4,7 @@ set -e
 V=$(git rev-parse --short HEAD 2>/dev/null || date +%s)
 tmp=$(mktemp -d)
 cp -r docs/. "$tmp"/
-sed -i "s/__V__/$V/g" "$tmp/index.html"
+find "$tmp" -name "*.html" -exec sed -i "s/__V__/$V/g" {} +
 sed -i "s/ma-v1/ma-$V/" "$tmp/sw.js"
 cd "$tmp"
 git init -q -b gh-pages
