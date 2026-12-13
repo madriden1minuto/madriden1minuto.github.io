@@ -32,6 +32,11 @@ def rdp(pts, eps=0.00006):
     return [pts[0], pts[-1]]
 
 
+ORDEN = {"3": ["Villaverde Alto", "San Cristóbal", "Villaverde Bajo-Cruce", "Ciudad de los Ángeles", "San Fermín-Orcasur",
+             "Hospital 12 de Octubre", "Almendrales", "Legazpi", "Delicias", "Palos de la Frontera", "Embajadores",
+             "Lavapiés", "Sol", "Callao", "Plaza de España", "Ventura Rodríguez", "Argüelles", "Moncloa"]}
+
+
 def load(path, mode):
     z = zipfile.ZipFile(path)
     stops = {s["stop_id"]: s for s in read(z, "stops.txt")}
@@ -59,6 +64,35 @@ def load(path, mode):
         if not ts:
             # sin viajes en el GTFS: usar la geometría (shapes) de la línea si existe
             cand = [k for k in shapes if k.startswith(rid + "_")]
+            short0 = (r.get("route_short_name") or rid).strip()
+            if not cand and mode == "metro" and short0 in ORDEN:
+                # ni viajes ni shapes: trazado por el orden público de estaciones
+                import unicodedata
+                def nz(x):
+                    x = unicodedata.normalize("NFD", x.upper())
+                    return "".join(c for c in x if c.isalnum())
+                par = {}
+                for sid, sp in stops.items():
+                    if (sp.get("location_type") or "0") == "1":
+                        par.setdefault(nz(sp["stop_name"]), []).append(sid)
+                seq = []
+                for n in ORDEN[short0]:
+                    ids = sorted(par.get(nz(n), []), key=lambda i: not i.startswith("est_4_"))
+                    if ids:
+                        seq.append(ids[0])
+                color = "#" + (r.get("route_color") or "888888").strip().lstrip("#")
+                for sid in seq:
+                    sp = stops[sid]
+                    o = stations.setdefault(sid, {"name": sp["stop_name"].strip(), "lon": round(float(sp["stop_lon"]), 5),
+                                                  "lat": round(float(sp["stop_lat"]), 5), "lines": []})
+                    if short0 not in o["lines"]:
+                        o["lines"].append(short0)
+                pts = [[round(float(stops[x]["stop_lon"]), 5), round(float(stops[x]["stop_lat"]), 5)] for x in seq]
+                print("fallback", short0, len(seq), "de", len(ORDEN[short0]))
+                if len(seq) >= 2:
+                    lines.append({"mode": mode, "id": short0, "name": (r.get("route_long_name") or "").strip(),
+                                  "color": color, "paths": [{"pts": pts, "stops": seq}]})
+                continue
             if not cand:
                 continue
             k = max(cand, key=lambda c: len(shapes[c]))
