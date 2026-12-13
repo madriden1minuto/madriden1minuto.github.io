@@ -30,12 +30,12 @@ function ensureMap(){if(mapReady)return mapReady;mapReady=loadLeaflet().then(()=
   LM=L.map("lmap",{preferCanvas:true,zoomControl:false,attributionControl:true,minZoom:9,maxZoom:19}).setView([40.4168,-3.7038],12);
   L.control.zoom({position:"bottomright"}).addTo(LM);
   const osmA='© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';
-  let base=L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",{maxZoom:19,subdomains:"abcd",attribution:osmA+' · © <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>'}).addTo(LM);
-  let ok=0,bad=0,sw=false;
-  const toOSM=()=>{if(sw)return;sw=true;LM.removeLayer(base);base=L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:osmA}).addTo(LM);base.on("load",()=>$("lload").classList.add("off"));$("shell").classList.add("osm")};
-  base.on("tileload",()=>{ok++;$("lload").classList.add("off")});
-  base.on("tileerror",()=>{bad++;if(bad>=3&&ok<2)toOSM()});
-  setTimeout(()=>{if(ok<2)toOSM()},6000);setTimeout(()=>$("lload").classList.add("off"),12000);
+  // Mapa base: OpenStreetMap (gratis, sin clave). Se oscurece con CSS para el estilo de la web.
+  const base=L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:osmA,crossOrigin:true}).addTo(LM);
+  $("shell").classList.add("osm");
+  base.on("tileload",()=>$("lload").classList.add("off"));
+  base.on("tileerror",()=>{});
+  setTimeout(()=>$("lload").classList.add("off"),8000);
   LMK=L.layerGroup();
   $("loc").onclick=()=>locate(true);
   ["search","ctl","chips"].forEach(c=>{const el=document.querySelector("#shell ."+c);if(el){L.DomEvent.disableClickPropagation(el);L.DomEvent.disableScrollPropagation(el)}});

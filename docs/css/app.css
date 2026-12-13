@@ -140,8 +140,8 @@ nav.bot button[aria-selected=true],.tabs button[aria-selected=true]{background:v
 .shell{position:relative;height:min(62vh,460px);border-radius:22px;overflow:hidden;border:1px solid var(--line);background:#0e1014}
 #lmap{position:absolute;inset:0;background:#0e1014}
 .shell .leaflet-container{background:#0e1014;font:inherit}
-.shell.tr .leaflet-tile-pane{opacity:.45}
-.shell.osm .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9)}
+.shell.tr .leaflet-tile-pane{opacity:.5}
+.shell.osm .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.95) contrast(.9) saturate(.6)}
 .shell .search,.shell .ctl,.shell .chips{z-index:1000}
 .shell .ctl{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
 .shell .ctl button{height:40px;padding:0 12px;border-radius:12px;background:rgba(28,31,39,.94);border:1px solid var(--line);font-size:13px;font-weight:700}
