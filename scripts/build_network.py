@@ -73,11 +73,13 @@ def load(path, mode):
                     return "".join(c for c in x if c.isalnum())
                 par = {}
                 for sid, sp in stops.items():
-                    if (sp.get("location_type") or "0") == "1":
-                        par.setdefault(nz(sp["stop_name"]), []).append(sid)
+                    if (sp.get("location_type") or "0") in ("0", "1"):
+                        tgt = sp.get("parent_station") if sp.get("parent_station") in stops else sid
+                        if tgt not in par.setdefault(nz(sp["stop_name"]), []):
+                            par[nz(sp["stop_name"])].append(tgt)
                 seq = []
                 for n in ORDEN[short0]:
-                    ids = sorted(par.get(nz(n), []), key=lambda i: not i.startswith("est_4_"))
+                    ids = sorted(par.get(nz(n), []), key=lambda i: (not i.startswith("est_"), not i.startswith("est_4_")))
                     if ids:
                         seq.append(ids[0])
                 color = "#" + (r.get("route_color") or "888888").strip().lstrip("#")
