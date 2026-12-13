@@ -35,4 +35,5 @@ jobs:
         run: |
           git fetch -q origin gh-pages || true
           git show origin/gh-pages:data/live.json > docs/data/live.json 2>/dev/null || true
+          git show origin/gh-pages:data/gratis.json > docs/data/gratis.json 2>/dev/null || true
           bash scripts/deploy.sh
