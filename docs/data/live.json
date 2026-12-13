@@ -1,0 +1,50 @@
+{
+ "updated": "2026-12-13T17:05+01:00",
+ "transport": {
+  "ok": true,
+  "levels": {},
+  "levels_time": "13/12/26 17:05",
+  "avisos": [
+   {
+    "mode": "interurbanos",
+    "title": "Más información...",
+    "url": "https://www.crtm.es/comunicacion/actualidad-del-servicio/avisos/informacion-actualizada/15_01_2025-desvio-lineas-emt-e-interurbanas-obras-a-5/?lang=es",
+    "lines": []
+   }
+  ],
+  "source": "https://www.crtm.es/comunicacion/actualidad-del-servicio/avisos/informacion-actualizada"
+ },
+ "luz": {
+  "today": {
+   "date": "2026-12-13",
+   "prices": [
+    0.22815,
+    0.21641,
+    0.20584,
+    0.19654,
+    0.19344,
+    0.20241,
+    0.20904,
+    0.22183,
+    0.23918,
+    0.19763,
+    0.16787,
+    0.15508,
+    0.15454,
+    0.14439,
+    0.14268,
+    0.15827,
+    0.19795,
+    0.2436,
+    0.25523,
+    0.26028,
+    0.25756,
+    0.24817,
+    0.24491,
+    0.22735
+   ]
+  },
+  "tomorrow": null,
+  "source": "Red Eléctrica de España · PVPC (sin impuestos)"
+ }
+}
