@@ -19,15 +19,16 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          git fetch -q origin gh-pages stable || true
+          git fetch -q origin gh-pages stable data || true
           git checkout -q origin/stable -- docs/ 2>/dev/null || true
-          for f in live gratis alerts fuel; do git show origin/gh-pages:data/$f.json > docs/data/$f.json 2>/dev/null || rm -f docs/data/$f.json; done
+          for f in live gratis alerts fuel; do git show origin/data:$f.json > docs/data/$f.json 2>/dev/null || git show origin/gh-pages:data/$f.json > docs/data/$f.json 2>/dev/null || rm -f docs/data/$f.json; done
           for i in $(seq 1 12); do
             if [ "$i" = 1 ] || [ "$i" = 7 ]; then python scripts/gratis.py docs/data/gratis.json || echo "fallo gratis"; fi
             case "$i" in 1|4|7|10) timeout 240 python scripts/fuel.py docs/data/fuel.json || echo "fallo gasolina";; esac
             timeout 120 python scripts/alerts.py docs/data/alerts.json || echo "fallo avisos"
             python scripts/live.py docs/data/live.json || echo "fallo de datos, se mantiene lo anterior"
-            git fetch -q origin stable && git checkout -q origin/stable -- docs/ ':!docs/data/live.json' ':!docs/data/gratis.json' ':!docs/data/alerts.json' ':!docs/data/fuel.json' 2>/dev/null || true
-            bash scripts/deploy.sh || echo "fallo al publicar"
+            bash scripts/push_data.sh || echo "fallo al publicar datos"
+            # la web completa solo una vez por ciclo (copia de respaldo de los datos dentro de la web)
+            if [ "$i" = 12 ]; then git fetch -q origin stable && git checkout -q origin/stable -- docs/ ':!docs/data/live.json' ':!docs/data/gratis.json' ':!docs/data/alerts.json' ':!docs/data/fuel.json' 2>/dev/null || true; bash scripts/deploy.sh || echo "fallo al publicar"; fi
             [ "$i" -lt 12 ] && sleep 590
           done

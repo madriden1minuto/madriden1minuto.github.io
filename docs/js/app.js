@@ -230,7 +230,7 @@ const isSeason=(e,S)=>S&&S.re.test(e.t+" "+(e.s||"")+" "+e.p);
 async function initGratis(){
   await ensureMap();if(!LM){$("gcount").textContent="No se pudo cargar el mapa.";return}
   applyMode();
-  if(!GR){try{GR=await fetch("data/gratis.json?"+Math.floor(Date.now()/6e5)).then(r=>r.json())}catch(e){GR={items:[]}}}
+  if(!GR){try{GR=await window.getData("gratis")}catch(e){GR={items:[]}}}
   safe("gratis",drawGratis);
   if(!ME&&!askedLoc){askedLoc=true;locate(false)}else if(LM._rad&&!FAR)LM.fitBounds(LM._rad.getBounds(),{padding:[10,10]});
 }
@@ -354,7 +354,7 @@ $("instbtn").onclick=async()=>{if(deferredI){deferredI.prompt();await deferredI.
 // ======================= DATOS
 let first=true;
 async function load(){
-  try{const [n,l]=await Promise.all([fetch("data/network.json",{cache:"no-cache"}).then(r=>r.json()),fetch("data/live.json?"+Date.now(),{cache:"no-store"}).then(r=>r.json())]);NET=n;LIVE=l}catch(e){$("upd").textContent=t("offline");return}
+  try{const [n,l]=await Promise.all([fetch("data/network.json",{cache:"no-cache"}).then(r=>r.json()),window.getData("live")]);NET=n;LIVE=l}catch(e){$("upd").textContent=t("offline");return}
   const u=new Date(LIVE.updated),mins=Math.round((Date.now()-u)/60000);
   $("upd").textContent=u.toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit",timeZone:"Europe/Madrid"})+(mins>30?t("ago",{n:mins}):"");
   $("live").classList.toggle("stale",mins>30||!!LIVE.transport?.stale);

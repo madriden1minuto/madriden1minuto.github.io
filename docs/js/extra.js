@@ -140,8 +140,8 @@ window.addEventListener("melocated",()=>safe("precios",drawPrecios));
 matchMedia("(min-width:900px)").addEventListener?.("change",()=>safe("precios",drawPrecios));
 
 async function load(){
-  try{AL=await getJSON("data/alerts.json")}catch(e){AL=null}
-  try{FU=await getJSON("data/fuel.json")}catch(e){FU=null}
+  try{AL=await window.getData("alerts")}catch(e){AL=null}
+  try{FU=await window.getData("fuel")}catch(e){FU=null}
   safe("avisos",drawAlerts);safe("precios",drawPrecios);
 }
 function start(){safe("pestaña precios",relabelTab);safe("precios",drawPrecios);safe("precios-montaje",keepMounted);load();setInterval(load,5*60*1000)}
