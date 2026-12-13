@@ -149,10 +149,45 @@ body.v-luz #mapwrap{display:none}
 .share{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;padding:14px;border-radius:18px;background:var(--s2);color:var(--ink);font-weight:700;text-decoration:none;border:1px solid var(--line)}
 .legal{font-size:11.5px;color:var(--soft);text-align:center;margin:12px 6px 0;line-height:1.5}
 .legal a{color:var(--soft)}
-nav.bot{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));width:min(528px,calc(100% - 28px));display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:6px;border-radius:22px;background:rgba(28,31,39,.86);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--line);z-index:5}
+nav.bot{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));width:min(528px,calc(100% - 28px));display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:6px;border-radius:22px;background:rgba(28,31,39,.86);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--line);z-index:5}
 nav.bot button,.tabs button{min-height:50px;border-radius:16px;font-size:13px;font-weight:700;color:var(--soft);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 nav.bot button span,.tabs button span{font-size:19px;line-height:1}
 nav.bot button[aria-selected=true],.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+
+/* ---------- gratis */
+.lmap{display:none;position:relative;height:min(58vh,460px);border-radius:22px;overflow:hidden;border:1px solid var(--line);background:#0e1014}
+body.v-gratis #map{display:none}
+body.v-gratis .lmap{display:block}
+.lmap.leaflet-container,.lmap .leaflet-container{background:#0e1014;font:inherit}
+.lmap .leaflet-popup-content-wrapper,.lmap .leaflet-popup-tip{background:#1b1e26;color:var(--ink);border:1px solid #333847;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.lmap .leaflet-bar a{background:#1c1f27;color:var(--ink);border-color:var(--line)}
+.lmap .leaflet-bar{border:1px solid var(--line)!important}
+.lmap .leaflet-popup-content{margin:12px 14px;font-size:13.5px;line-height:1.4}
+.leaflet-popup-content b{font-size:15px;display:block;margin-bottom:2px}
+.leaflet-container a.leaflet-popup-close-button{color:#aaa}
+.leaflet-control-attribution{background:rgba(11,12,16,.75)!important;color:#999!important;font-size:10px}
+.leaflet-control-attribution a{color:#bbb!important}
+.pp-st{display:inline-block;margin:6px 0 8px;font-size:12px;font-weight:800;padding:4px 8px;border-radius:999px}
+.pp-b{display:flex;gap:6px;flex-wrap:wrap}
+.lmap .pp-b a{font-size:12.5px;font-weight:700;text-decoration:none;color:var(--ink);background:var(--s2);border:1px solid var(--line);padding:6px 9px;border-radius:10px}
+.lmap .pp-b a.go{background:#1f9d55;border-color:#1f9d55;color:#fff}
+.me{width:18px;height:18px;border-radius:50%;background:#3b82f6;border:3px solid #fff;box-shadow:0 0 0 6px rgba(59,130,246,.25)}
+.locbtn{position:absolute;right:10px;top:10px;z-index:500;height:40px;padding:0 12px;border-radius:12px;background:rgba(28,31,39,.94);border:1px solid var(--line);font-size:13px;font-weight:700}
+.gf{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.gf button{font-size:13px;font-weight:700;padding:8px 12px;border-radius:999px;background:var(--s1);border:1px solid var(--line);color:var(--soft)}
+.gf button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.gcount{font-size:13px;color:var(--soft);margin:0 2px 10px}
+.gl{background:var(--s1);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.gi{width:100%;display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;padding:11px 14px;border-bottom:1px solid var(--line)}
+.gi:hover{background:#171a21}
+.gi .em{width:38px;height:38px;border-radius:12px;background:var(--s2);display:grid;place-items:center;font-size:18px}
+.gi b{display:block;font-size:14.5px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.gi span.pl{display:block;font-size:12.5px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.gi .tm{font-size:12px;font-weight:800;white-space:nowrap;text-align:right}
+.gi .tm small{display:block;font-weight:600;color:var(--soft)}
+.tg{color:var(--green)}.ts{color:#7fb4ff}.tw{color:var(--amber)}
+.more{width:100%;padding:12px;font-weight:700;color:#7fb4ff}
+.gnote{font-size:11.5px;color:var(--soft);margin:10px 2px 0;line-height:1.5}
 
 /* ---------- tableta y ordenador: mapa grande + panel lateral */
 @media (min-width:900px){
@@ -166,9 +201,10 @@ nav.bot button[aria-selected=true],.tabs button[aria-selected=true]{background:v
   .side{order:1}
   .mapbox{height:100%;border-radius:24px}
   body.v-luz #mapwrap{display:block}
-  .tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:5px;border-radius:18px;background:var(--s1);border:1px solid var(--line);margin-bottom:14px}
-  .tabs button{min-height:44px;flex-direction:row;gap:6px;font-size:14px;border-radius:13px}
-  .tabs button span{font-size:16px}
+  .lmap{height:100%;border-radius:24px}
+  .tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:5px;border-radius:18px;background:var(--s1);border:1px solid var(--line);margin-bottom:14px}
+  .tabs button{min-height:52px;flex-direction:column;gap:2px;font-size:12.5px;border-radius:13px}
+  .tabs button span{font-size:17px}
   nav.bot{display:none}
   .vh{display:none}
   .qr{display:flex;align-items:center;gap:14px;margin-top:18px;padding:14px;border-radius:18px;background:var(--s1);border:1px solid var(--line)}
@@ -197,6 +233,7 @@ nav.bot button[aria-selected=true],.tabs button[aria-selected=true]{background:v
       <span class="hint">Mapa propio · datos CRTM</span>
       <div class="tip" id="tip"></div>
     </div>
+    <div class="lmap" id="lmap"><button class="locbtn" id="loc">📍 Dónde estoy</button></div>
   </section>
 
   <aside class="side">
@@ -208,6 +245,7 @@ nav.bot button[aria-selected=true],.tabs button[aria-selected=true]{background:v
       <div class="tabs" role="tablist">
         <button role="tab" data-v="metro" aria-selected="true"><span>🚇</span>Metro</button>
         <button role="tab" data-v="cercanias" aria-selected="false"><span>🚆</span>Cercanías</button>
+        <button role="tab" data-v="gratis" aria-selected="false"><span>🆓</span>Gratis</button>
         <button role="tab" data-v="luz" aria-selected="false"><span>⚡</span>Luz</button>
       </div>
       <section class="view on" id="v-metro">
@@ -219,6 +257,13 @@ nav.bot button[aria-selected=true],.tabs button[aria-selected=true]{background:v
         <div class="list" id="list-cercanias"></div>
         <div class="other" id="other"></div>
       </section>
+      <section class="view" id="v-gratis">
+        <div class="vh"><h3>Gratis en Madrid</h3><span>Datos oficiales</span></div>
+        <div class="gf" id="gf"><button data-f="ahora" aria-pressed="true">⚡ Ahora</button><button data-f="hoy" aria-pressed="false">Hoy</button><button data-f="finde" aria-pressed="false">Este finde</button><button data-f="kids" aria-pressed="false">👶 Niños</button></div>
+        <p class="gcount" id="gcount">Cargando…</p>
+        <div class="gl" id="glist"></div>
+        <p class="gnote">Museos: horarios gratuitos oficiales comprobados el 13/12/2026; en festivos y fechas señaladas pueden cambiar, confirma en su web. Actividades: Ayuntamiento de Madrid (datos abiertos), solo las marcadas como gratuitas; algunas requieren inscripción o hasta completar aforo.</p>
+      </section>
       <section class="view" id="v-luz">
         <div class="vh"><h3>Luz</h3><span>PVPC · €/kWh</span></div>
         <div class="seg"><button id="d-hoy" aria-pressed="true">Hoy</button><button id="d-man" aria-pressed="false">Mañana</button></div>
@@ -227,7 +272,7 @@ nav.bot button[aria-selected=true],.tabs button[aria-selected=true]{background:v
       <div class="qr"><img src="qr.svg" alt="Código QR del canal de WhatsApp Madrid en 1 Minuto"><div><b>📱 Síguenos en WhatsApp</b><span>Apunta la cámara del móvil al código y recibe cada mañana lo que pasa en Madrid.</span></div></div>
       <a class="cta" href="https://whatsapp.com/channel/0029VbDjAQFBVJlCqDfpDZ2p" target="_blank" rel="noopener">🔔 Síguenos gratis · Madrid en 1 Minuto</a>
       <a class="share" id="share" href="#" target="_blank" rel="noopener">📲 Compartir con un amigo</a>
-      <p class="legal">Datos oficiales: <a href="https://www.crtm.es" target="_blank" rel="noopener">Consorcio Regional de Transportes de Madrid</a> (avisos y datos abiertos) y <a href="https://www.ree.es" target="_blank" rel="noopener">Red Eléctrica de España</a> (PVPC). Se actualiza cada ~10 min. Mapa de elaboración propia, no es el plano oficial de Metro. Información orientativa: ante cualquier duda, manda la fuente oficial. Hecho con ayuda de IA.</p>
+      <p class="legal">Datos oficiales: <a href="https://www.crtm.es" target="_blank" rel="noopener">Consorcio Regional de Transportes de Madrid</a> (avisos y datos abiertos), <a href="https://datos.madrid.es" target="_blank" rel="noopener">Ayuntamiento de Madrid</a> (actividades gratuitas) y <a href="https://www.ree.es" target="_blank" rel="noopener">Red Eléctrica de España</a> (PVPC). Se actualiza cada ~10 min. Mapa de elaboración propia, no es el plano oficial de Metro. Información orientativa: ante cualquier duda, manda la fuente oficial. Hecho con ayuda de IA.</p>
     </div>
   </aside>
 </div>
@@ -235,7 +280,8 @@ nav.bot button[aria-selected=true],.tabs button[aria-selected=true]{background:v
 <nav class="bot" role="tablist">
   <button role="tab" data-v="metro" aria-selected="true"><span>🚇</span>Metro</button>
   <button role="tab" data-v="cercanias" aria-selected="false"><span>🚆</span>Cercanías</button>
-  <button role="tab" data-v="luz" aria-selected="false"><span>⚡</span>Luz</button>
+  <button role="tab" data-v="gratis" aria-selected="false"><span>🆓</span>Gratis</button>
+        <button role="tab" data-v="luz" aria-selected="false"><span>⚡</span>Luz</button>
 </nav>
 
 <script>
@@ -288,7 +334,7 @@ function drawMap(){
   svg=box.querySelector("svg");g=svg.querySelector("g");
   setNet(net,true);
 }
-function upp(){const r=box.getBoundingClientRect();return Math.max(vb.w/r.width,vb.h/r.height)||1}
+function upp(){const r=box.getBoundingClientRect();if(!r.width||!r.height)return 1;return Math.max(vb.w/r.width,vb.h/r.height)||1}
 function rescale(){
   if(!svg)return;const u=upp(),z=(HOME[net]||HOME.todo).w/vb.w;
   svg.querySelectorAll(".stn").forEach(c=>{c.setAttribute("r",(c.classList.contains("al")?4.6:c.classList.contains("x")?3.4:2.3)*u*Math.min(1.7,Math.max(.8,z/3)))});
@@ -298,7 +344,7 @@ function rescale(){
   $("zall").classList.toggle("on",z>1.15||!!selLine);
 }
 function setVB(v){vb=v;svg.setAttribute("viewBox",`${v.x} ${v.y} ${v.w} ${v.h}`);rescale();moveTip()}
-function fit(r){const R=box.getBoundingClientRect(),ar=R.width/R.height;let {x,y,w,h}=r;if(w/h<ar){const nw=h*ar;x-=(nw-w)/2;w=nw}else{const nh=w/ar;y-=(nh-h)/2;h=nh}return{x,y,w,h}}
+function fit(r){const R=box.getBoundingClientRect();if(!R.width||!R.height)return{...r};const ar=R.width/R.height;let {x,y,w,h}=r;if(w/h<ar){const nw=h*ar;x-=(nw-w)/2;w=nw}else{const nh=w/ar;y-=(nh-h)/2;h=nh}return{x,y,w,h}}
 function fly(to,ms=550){
   cancelAnimationFrame(anim);const from={...vb},t0=performance.now();const e=t=>1-Math.pow(1-t,3);
   const step=now=>{const t=Math.min(1,(now-t0)/ms),k=e(t);setVB({x:from.x+(to.x-from.x)*k,y:from.y+(to.y-from.y)*k,w:from.w+(to.w-from.w)*k,h:from.h+(to.h-from.h)*k});if(t<1)anim=requestAnimationFrame(step)};
@@ -423,11 +469,108 @@ function drawLuz(){
 $("d-hoy").onclick=()=>{day="hoy";$("d-hoy").setAttribute("aria-pressed","true");$("d-man").setAttribute("aria-pressed","false");drawLuz()};
 $("d-man").onclick=()=>{day="man";$("d-man").setAttribute("aria-pressed","true");$("d-hoy").setAttribute("aria-pressed","false");drawLuz()};
 
+
+// ======================= GRATIS (mapa real + actividades oficiales)
+const MUSEOS=[
+ {t:"Museo del Prado",p:"Paseo del Prado s/n",lat:40.41378,lon:-3.69212,u:"https://www.museodelprado.es/visita-museo",
+  w:{MO:[["18:00","20:00"]],TU:[["18:00","20:00"]],WE:[["18:00","20:00"]],TH:[["18:00","20:00"]],FR:[["18:00","20:00"]],SA:[["18:00","20:00"]],SU:[["17:00","19:00"]],FEST:[["17:00","19:00"]]},nota:"Gratis para todos, últimas 2 horas. Hasta completar aforo."},
+ {t:"Museo Reina Sofía",p:"Calle Santa Isabel 52",lat:40.40807,lon:-3.69445,u:"https://www.museoreinasofia.es/visita/horarios",
+  w:{MO:[["19:00","21:00"]],WE:[["19:00","21:00"]],TH:[["19:00","21:00"]],FR:[["19:00","21:00"]],SA:[["19:00","21:00"]],SU:[["12:30","14:30"]]},nota:"Gratis para todos. Martes cerrado. Conviene sacar la entrada gratuita."},
+ {t:"Museo Thyssen-Bornemisza",p:"Paseo del Prado 8",lat:40.41599,lon:-3.69490,u:"https://www.museothyssen.org/visita",
+  w:{MO:[["12:00","16:00"]]},nota:"Lunes gratis: colección permanente."},
+ {t:"Museo Arqueológico Nacional",p:"Calle Serrano 13",lat:40.42390,lon:-3.68930,u:"https://www.man.es",
+  w:{SA:[["14:00","20:00"]],SU:[["09:30","15:00"]]},nota:"Sábado tarde y domingo por la mañana."},
+ {t:"Palacio Real",p:"Calle de Bailén s/n",lat:40.41795,lon:-3.71432,u:"https://www.patrimonionacional.es/visita/palacio-real-de-madrid",
+  w:{MO:[["16:00","18:00"]],TU:[["16:00","18:00"]],WE:[["16:00","18:00"]],TH:[["16:00","18:00"]]},summer:{MO:[["17:00","19:00"]],TU:[["17:00","19:00"]],WE:[["17:00","19:00"]],TH:[["17:00","19:00"]]},nota:"Solo ciudadanos y residentes UE e Iberoamérica, con documento. Entradas en taquilla."}
+];
+const FEST=new Set(["01-01","01-06","05-01","05-02","05-15","08-15","10-12","11-01","11-09","12-06","12-08","12-25"]);
+const ESPECIAL=new Set(["12-24","12-25","12-31","01-01","01-06","05-01"]);
+const DOW=["SU","MO","TU","WE","TH","FR","SA"];
+function mNow(){const f=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Madrid",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23",weekday:"short"}).formatToParts(new Date());const o={};f.forEach(x=>o[x.type]=x.value);
+  return{date:`${o.year}-${o.month}-${o.day}`,min:(+o.hour)*60+(+o.minute),dow:{Sun:"SU",Mon:"MO",Tue:"TU",Wed:"WE",Thu:"TH",Fri:"FR",Sat:"SA"}[o.weekday]}}
+const addDays=(d,n)=>{const x=new Date(d+"T12:00:00Z");x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)};
+const dowOf=d=>DOW[new Date(d+"T12:00:00Z").getUTCDay()];
+const hm=t=>{const [a,b]=t.split(":");return (+a)*60+(+b)};
+const fmtMin=m=>m<60?`${m} min`:`${Math.floor(m/60)} h${m%60?" "+(m%60)+" min":""}`;
+function museoWins(m,date){const md=date.slice(5);if(ESPECIAL.has(md))return null;const mo=+date.slice(5,7),summer=mo>=4&&mo<=9;
+  const w=(summer&&m.summer)?m.summer:m.w;const key=FEST.has(md)&&w.FEST?"FEST":dowOf(date);return w[key]||[]}
+function evDay(e,date){if(date<e.a||date>e.b||e.x.includes(date))return false;if(e.d.length)return e.d.includes(dowOf(date));return e.a===e.b?date===e.a:true}
+let GR=null,gf="ahora",kids=false,LM=null,LMK=null,ME=null,gshow=60,leafletP=null;
+function loadLeaflet(){if(window.L)return Promise.resolve();if(leafletP)return leafletP;
+  leafletP=new Promise((ok,ko)=>{const c=document.createElement("link");c.rel="stylesheet";c.href="vendor/leaflet/leaflet.css";document.head.appendChild(c);
+    const j=document.createElement("script");j.src="vendor/leaflet/leaflet.js";j.onload=ok;j.onerror=ko;document.head.appendChild(j)});return leafletP}
+async function initGratis(){
+  try{await loadLeaflet()}catch(e){$("gcount").textContent="No se pudo cargar el mapa.";return}
+  if(!LM){LM=L.map("lmap",{zoomControl:true,preferCanvas:true,attributionControl:true}).setView([40.4168,-3.7038],13);
+    L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",{maxZoom:19,subdomains:"abcd",attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a> · © <a href="https://carto.com/attributions" target="_blank">CARTO</a>'}).addTo(LM);
+    LMK=L.layerGroup().addTo(LM);$("loc").onclick=locate}
+  setTimeout(()=>LM.invalidateSize(),60);
+  if(!GR){try{GR=await fetch("data/gratis.json?"+Math.floor(Date.now()/6e5)).then(r=>r.json())}catch(e){GR={items:[]}}}
+  drawGratis();
+}
+function locate(){if(!navigator.geolocation){alert("Tu navegador no permite ubicación.");return}
+  $("loc").textContent="📍 Buscando…";
+  navigator.geolocation.getCurrentPosition(p=>{ME=[p.coords.latitude,p.coords.longitude];$("loc").textContent="📍 Estás aquí";
+    if(LM._me)LM._me.remove();LM._me=L.marker(ME,{icon:L.divIcon({className:"",html:'<div class="me"></div>',iconSize:[18,18],iconAnchor:[9,9]}),zIndexOffset:1000}).addTo(LM);
+    LM.setView(ME,15);drawGratis()},()=>{$("loc").textContent="📍 Sin permiso";setTimeout(()=>$("loc").textContent="📍 Dónde estoy",2500)},{enableHighAccuracy:true,timeout:10000,maximumAge:60000})}
+function dist(a,b){const R=6371e3,r=Math.PI/180,dl=(b[0]-a[0])*r,dn=(b[1]-a[1])*r,x=Math.sin(dl/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
+const fmtD=m=>m<1000?Math.round(m/10)*10+" m":(m/1000).toFixed(1).replace(".",",")+" km";
+function gratisItems(){
+  const N=mNow(),today=N.date,out=[];
+  let days=[today];
+  if(gf==="finde"){const dw=N.dow;if(dw==="SA")days=[today,addDays(today,1)];else if(dw==="SU")days=[today];else{const k={MO:5,TU:4,WE:3,TH:2,FR:1}[dw];days=[addDays(today,k),addDays(today,k+1)]}}
+  // museos
+  if(!kids)MUSEOS.forEach(m=>days.forEach(d=>{const ws=museoWins(m,d);
+    if(ws===null){if(d===today&&gf!=="ahora")out.push({mu:1,m,lab:"Horario especial: consulta su web",cls:"tw",ord:5000,day:d});return}
+    ws.forEach(([a,b])=>{const A=hm(a),B=hm(b);
+      if(d===today){if(N.min>=A&&N.min<B)out.push({mu:1,m,lab:`Gratis ya · quedan ${fmtMin(B-N.min)}`,cls:"tg",ord:-1,day:d,now:1});
+        else if(N.min<A&&gf!=="ahora")out.push({mu:1,m,lab:`Gratis hoy ${a}–${b}`,cls:"ts",ord:A,day:d});
+        else if(N.min<A&&A-N.min<=120)out.push({mu:1,m,lab:`Gratis en ${fmtMin(A-N.min)} (${a})`,cls:"ts",ord:A,day:d})}
+      else if(gf==="finde")out.push({mu:1,m,lab:`${d===days[0]&&days.length>1?"Sáb":"Dom"} ${a}–${b}`,cls:"ts",ord:A+(d!==days[0]?2000:0),day:d})})}));
+  // actividades
+  (GR?.items||[]).forEach(e=>{if(kids&&!e.n)return;
+    days.forEach((d,di)=>{if(!evDay(e,d))return;const T=e.h&&/^\d{1,2}:\d{2}$/.test(e.h)?hm(e.h):null;
+      if(gf==="ahora"){if(d!==today||T===null)return;const dt=T-N.min;if(dt<-60||dt>120)return;
+        out.push({e,lab:dt<=0?`Empezó a las ${e.h}`:`Empieza en ${fmtMin(dt)}`,cls:dt<=0?"tg":"ts",ord:dt,day:d,now:dt<=0})}
+      else{if(d===today&&T!==null&&T<N.min-90)return;
+        const pre=gf==="finde"?(d===days[0]&&days.length>1?"Sáb ":"Dom "):"";
+        out.push({e,lab:pre+(T!==null?e.h:"Todo el día"),cls:T!==null?"ts":"",ord:(T??1300)+di*2000,day:d})}})});
+  // quitar duplicados de actividades largas en finde (mostrar una vez)
+  const seen=new Set(),res=[];out.forEach(o=>{const k=(o.mu?o.m.t:o.e.id)+(o.e&&!o.e.h?"":o.day);if(seen.has(k))return;seen.add(k);res.push(o)});
+  res.forEach(o=>{const la=o.mu?o.m.lat:o.e.lat,lo=o.mu?o.m.lon:o.e.lon;o.ll=[la,lo];o.dist=ME?dist(ME,o.ll):null});
+  res.sort((a,b)=>ME?((a.mu&&a.now?-1e9:0)+a.dist)-((b.mu&&b.now?-1e9:0)+b.dist)||a.ord-b.ord:a.ord-b.ord||(b.mu||0)-(a.mu||0));
+  return res;
+}
+function popup(o){const t=o.mu?o.m.t:o.e.t,pl=o.mu?o.m.p:(o.e.p+(o.e.dir?" · "+o.e.dir:"")),u=o.mu?o.m.u:o.e.u,kind=o.mu?"🏛️ Museo":o.e.k;
+  const txt=encodeURIComponent(`🆓 ${t} — ${o.lab}\n📍 ${o.mu?o.m.p:o.e.p}\nVisto en Madrid Ahora 👉 https://madriden1minuto.github.io/#gratis`);
+  const col=o.cls==="tg"?"rgba(43,211,122,.15);color:#2bd37a":o.cls==="tw"?"rgba(255,176,32,.15);color:#ffb020":"rgba(127,180,255,.14);color:#7fb4ff";
+  return `<b>${esc(t)}</b><span style="color:var(--soft);font-size:12.5px">${esc(kind)} · ${esc(pl)}</span><br><span class="pp-st" style="background:${col}">🆓 ${esc(o.lab)}${o.dist!=null?" · "+fmtD(o.dist):""}</span>${o.mu?`<div style="font-size:12.5px;color:#cfd2da;margin-bottom:8px">${esc(o.m.nota)}</div>`:(o.e.s?`<div style="font-size:12.5px;color:#cfd2da;margin-bottom:8px">${esc(o.e.s)}${o.e.s.length>=180?"…":""}</div>`:"")}
+   <div class="pp-b"><a class="go" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${o.ll[0]},${o.ll[1]}">🧭 Cómo llegar</a><a target="_blank" rel="noopener" href="${esc(u)}">ℹ️ Info oficial</a><a target="_blank" rel="noopener" href="https://wa.me/?text=${txt}">📲 Compartir</a></div>`}
+let GLIST=[];
+function drawGratis(){
+  if(!LM)return;GLIST=gratisItems();LMK.clearLayers();
+  GLIST.forEach((o,i)=>{const c=o.mu?"#ffcf33":o.now||o.cls==="tg"?"#2bd37a":"#7fb4ff";
+    const mk=L.circleMarker(o.ll,{radius:o.mu?9:6.5,color:"#0b0c10",weight:2,fillColor:c,fillOpacity:.95}).bindPopup(popup(o),{maxWidth:280});mk.addTo(LMK);o.mk=mk});
+  const n=GLIST.length,lab={ahora:"ahora mismo o en las próximas 2 horas",hoy:"hoy",finde:"este finde"}[gf];
+  $("gcount").textContent=n?`${n} planes gratis ${lab}${kids?" para niños":""}${ME?" · ordenados por cercanía":""}`:`Nada gratis ${lab} con este filtro. Prueba «Hoy» o «Este finde».`;
+  const L2=GLIST.slice(0,gshow);
+  $("glist").innerHTML=L2.map((o,i)=>{const t=o.mu?o.m.t:o.e.t,pl=o.mu?o.m.p:o.e.p,em=o.mu?"🏛️":(o.e.k.split(" ")[0]);
+    return `<button class="gi" data-i="${i}"><span class="em">${em}</span><span><b>${esc(t)}</b><span class="pl">${esc(pl)}</span></span><span class="tm ${o.cls}">${esc(o.lab)}${o.dist!=null?`<small>${fmtD(o.dist)}</small>`:""}</span></button>`}).join("")+(n>gshow?`<button class="more" id="gmore">Ver más (${n-gshow})</button>`:"");
+  $("glist").onclick=e=>{if(e.target.id==="gmore"){gshow+=60;drawGratis();return}const b=e.target.closest(".gi");if(!b)return;const o=GLIST[+b.dataset.i];
+    if(!wide())$("mapwrap").scrollIntoView({behavior:"smooth",block:"start"});LM.setView(o.ll,Math.max(LM.getZoom(),16));setTimeout(()=>o.mk.openPopup(),250)};
+}
+$("gf").onclick=e=>{const b=e.target.closest("button[data-f]");if(!b)return;const f=b.dataset.f;
+  if(f==="kids"){kids=!kids;b.setAttribute("aria-pressed",kids)}else{gf=f;gshow=60;document.querySelectorAll("#gf button:not([data-f=kids])").forEach(x=>x.setAttribute("aria-pressed",x.dataset.f===f))}
+  drawGratis()};
+setInterval(()=>{if(view==="gratis")drawGratis()},60000);
+
 // ======================= NAVEGACIÓN
-function show(v){view=v;document.querySelectorAll("[data-v]").forEach(x=>x.setAttribute("aria-selected",x.dataset.v===v));document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));
-  document.body.classList.toggle("v-luz",v==="luz");
-  if(v!=="luz"&&net!=="todo"&&net!==v){selectLine(null);setNet(v,!wide())}
-  if(v!=="luz"&&svg&&!wide())requestAnimationFrame(()=>setVB(fit(HOME[net])));
+function show(v){const wasG=view==="gratis";view=v;document.querySelectorAll("[data-v]").forEach(x=>x.setAttribute("aria-selected",x.dataset.v===v));document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));
+  document.body.classList.toggle("v-luz",v==="luz");document.body.classList.toggle("v-gratis",v==="gratis");
+  const tr=v==="metro"||v==="cercanias";
+  if(tr&&net!=="todo"&&net!==v){selectLine(null);setNet(v,!wide())}
+  if(tr&&svg&&(!wide()||wasG))requestAnimationFrame(()=>setVB(fit(HOME[net])));
+  if(v==="gratis")initGratis();
   try{history.replaceState(null,"","#"+v)}catch(e){}}
 document.querySelectorAll("nav.bot,.tabs").forEach(n=>n.onclick=e=>{const b=e.target.closest("button[data-v]");if(b){show(b.dataset.v);if(!wide())window.scrollTo({top:0,behavior:"smooth"})}});
 $("share").href="https://wa.me/?text="+encodeURIComponent("Metro, Cercanías y luz en Madrid, en tiempo real 👉 https://madriden1minuto.github.io/");
@@ -444,7 +587,7 @@ async function load(){
   if(!first&&keep){setVB(keep);if(keepSel){const [m,i]=keepSel.split(":");selLine=keepSel;svg.classList.add("dim");svg.querySelectorAll(".ln").forEach(p=>p.classList.toggle("sel",p.dataset.m===m&&p.dataset.l===i));svg.querySelectorAll(".stn,.lbl,.pulse").forEach(s=>s.classList.toggle("sel",s.classList.contains("l-"+m+"-"+i)))}}
   first=false;
 }
-const h0=location.hash.slice(1);if(["metro","cercanias","luz"].includes(h0)){view=h0;if(h0!=="luz")net=h0;show(h0)}
+const h0=location.hash.slice(1);if(["metro","cercanias","luz","gratis"].includes(h0)){view=h0;if(h0==="metro"||h0==="cercanias")net=h0;show(h0)}
 load();setInterval(load,5*60*1000);
 }
 </script>
