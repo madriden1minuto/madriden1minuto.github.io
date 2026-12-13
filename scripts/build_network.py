@@ -48,7 +48,7 @@ def load(path, mode):
             seq = tuple(station_of(s) for _, s in sorted(st.get(t["trip_id"], [])))
             if len(seq) < 2:
                 continue
-            key = tuple(sorted(set(seq)))
+            key = frozenset(seq)
             patterns[key] += 1
             if key not in seqs or len(seq) > len(seqs[key][0]):
                 seqs[key] = (seq, t.get("shape_id", ""))
