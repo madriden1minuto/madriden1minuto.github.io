@@ -172,6 +172,9 @@ body.v-gratis .lmap{display:block}
 .lmap .pp-b a{font-size:12.5px;font-weight:700;text-decoration:none;color:var(--ink);background:var(--s2);border:1px solid var(--line);padding:6px 9px;border-radius:10px}
 .lmap .pp-b a.go{background:#1f9d55;border-color:#1f9d55;color:#fff}
 .me{width:18px;height:18px;border-radius:50%;background:#3b82f6;border:3px solid #fff;box-shadow:0 0 0 6px rgba(59,130,246,.25)}
+.lload{position:absolute;inset:0;display:grid;place-items:center;z-index:400;color:var(--soft);font-size:14px;font-weight:600;background:#0e1014;pointer-events:none;transition:opacity .4s}
+.lload.off{opacity:0}
+.lmap.osm .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9)}
 .locbtn{position:absolute;right:10px;top:10px;z-index:500;height:40px;padding:0 12px;border-radius:12px;background:rgba(28,31,39,.94);border:1px solid var(--line);font-size:13px;font-weight:700}
 .gf{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
 .gf button{font-size:13px;font-weight:700;padding:8px 12px;border-radius:999px;background:var(--s1);border:1px solid var(--line);color:var(--soft)}
@@ -233,7 +236,7 @@ body.v-gratis .lmap{display:block}
       <span class="hint">Mapa propio · datos CRTM</span>
       <div class="tip" id="tip"></div>
     </div>
-    <div class="lmap" id="lmap"><button class="locbtn" id="loc">📍 Dónde estoy</button></div>
+    <div class="lmap" id="lmap"><div class="lload" id="lload">🗺️ Cargando el mapa de Madrid…</div><button class="locbtn" id="loc">📍 Dónde estoy</button></div>
   </section>
 
   <aside class="side">
@@ -495,24 +498,36 @@ const fmtMin=m=>m<60?`${m} min`:`${Math.floor(m/60)} h${m%60?" "+(m%60)+" min":"
 function museoWins(m,date){const md=date.slice(5);if(ESPECIAL.has(md))return null;const mo=+date.slice(5,7),summer=mo>=4&&mo<=9;
   const w=(summer&&m.summer)?m.summer:m.w;const key=FEST.has(md)&&w.FEST?"FEST":dowOf(date);return w[key]||[]}
 function evDay(e,date){if(date<e.a||date>e.b||e.x.includes(date))return false;if(e.d.length)return e.d.includes(dowOf(date));return e.a===e.b?date===e.a:true}
-let GR=null,gf="ahora",kids=false,LM=null,LMK=null,ME=null,gshow=60,leafletP=null;
+let askedLoc=false,RADIO=7000,GR=null,gf="ahora",kids=false,LM=null,LMK=null,ME=null,gshow=60,leafletP=null;
 function loadLeaflet(){if(window.L)return Promise.resolve();if(leafletP)return leafletP;
   leafletP=new Promise((ok,ko)=>{const c=document.createElement("link");c.rel="stylesheet";c.href="vendor/leaflet/leaflet.css";document.head.appendChild(c);
     const j=document.createElement("script");j.src="vendor/leaflet/leaflet.js";j.onload=ok;j.onerror=ko;document.head.appendChild(j)});return leafletP}
 async function initGratis(){
   try{await loadLeaflet()}catch(e){$("gcount").textContent="No se pudo cargar el mapa.";return}
   if(!LM){LM=L.map("lmap",{zoomControl:true,preferCanvas:true,attributionControl:true}).setView([40.4168,-3.7038],13);
-    L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",{maxZoom:19,subdomains:"abcd",attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a> · © <a href="https://carto.com/attributions" target="_blank">CARTO</a>'}).addTo(LM);
-    LMK=L.layerGroup().addTo(LM);$("loc").onclick=locate}
+    const osmA='© <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>';
+    let base=L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",{maxZoom:19,subdomains:"abcd",attribution:osmA+' · © <a href="https://carto.com/attributions" target="_blank">CARTO</a>'}).addTo(LM);
+    let ok=0,bad=0,switched=false;
+    const toOSM=()=>{if(switched)return;switched=true;LM.removeLayer(base);base=L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:osmA}).addTo(LM);base.on("load",()=>$("lload").classList.add("off"));$("lmap").classList.add("osm")};
+    base.on("tileload",()=>{ok++;$("lload").classList.add("off")});
+    base.on("tileerror",()=>{bad++;if(bad>=3&&ok<2)toOSM()});
+    setTimeout(()=>{if(ok<2)toOSM()},6000);
+    setTimeout(()=>$("lload").classList.add("off"),12000);
+    LMK=L.layerGroup().addTo(LM);$("loc").onclick=()=>locate(true)}
   setTimeout(()=>LM.invalidateSize(),60);
   if(!GR){try{GR=await fetch("data/gratis.json?"+Math.floor(Date.now()/6e5)).then(r=>r.json())}catch(e){GR={items:[]}}}
   drawGratis();
+  if(!ME&&!askedLoc){askedLoc=true;locate(false)}
 }
-function locate(){if(!navigator.geolocation){alert("Tu navegador no permite ubicación.");return}
+let FAR=false;
+function locate(user){if(!navigator.geolocation){if(user)alert("Tu navegador no permite ubicación.");return}
   $("loc").textContent="📍 Buscando…";
-  navigator.geolocation.getCurrentPosition(p=>{ME=[p.coords.latitude,p.coords.longitude];$("loc").textContent="📍 Estás aquí";
-    if(LM._me)LM._me.remove();LM._me=L.marker(ME,{icon:L.divIcon({className:"",html:'<div class="me"></div>',iconSize:[18,18],iconAnchor:[9,9]}),zIndexOffset:1000}).addTo(LM);
-    LM.setView(ME,15);drawGratis()},()=>{$("loc").textContent="📍 Sin permiso";setTimeout(()=>$("loc").textContent="📍 Dónde estoy",2500)},{enableHighAccuracy:true,timeout:10000,maximumAge:60000})}
+  navigator.geolocation.getCurrentPosition(p=>{ME=[p.coords.latitude,p.coords.longitude];
+    FAR=dist(ME,[40.4168,-3.7038])>35000;$("loc").textContent=FAR?"📍 Estás fuera de Madrid":"📍 Estás aquí";
+    if(LM._me)LM._me.remove();if(LM._rad)LM._rad.remove();
+    LM._me=L.marker(ME,{icon:L.divIcon({className:"",html:'<div class="me"></div>',iconSize:[18,18],iconAnchor:[9,9]}),zIndexOffset:1000}).addTo(LM);
+    if(!FAR){LM._rad=L.circle(ME,{radius:RADIO,color:"#3b82f6",weight:1,opacity:.5,fillOpacity:.04,interactive:false}).addTo(LM);LM.fitBounds(LM._rad.getBounds(),{padding:[10,10]})}
+    drawGratis()},()=>{$("loc").textContent="📍 Dónde estoy";if(user){$("loc").textContent="📍 Sin permiso";setTimeout(()=>$("loc").textContent="📍 Dónde estoy",2500)}},{enableHighAccuracy:true,timeout:12000,maximumAge:120000})}
 function dist(a,b){const R=6371e3,r=Math.PI/180,dl=(b[0]-a[0])*r,dn=(b[1]-a[1])*r,x=Math.sin(dl/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
 const fmtD=m=>m<1000?Math.round(m/10)*10+" m":(m/1000).toFixed(1).replace(".",",")+" km";
 function gratisItems(){
@@ -538,6 +553,7 @@ function gratisItems(){
   // quitar duplicados de actividades largas en finde (mostrar una vez)
   const seen=new Set(),res=[];out.forEach(o=>{const k=(o.mu?o.m.t:o.e.id)+(o.e&&!o.e.h?"":o.day);if(seen.has(k))return;seen.add(k);res.push(o)});
   res.forEach(o=>{const la=o.mu?o.m.lat:o.e.lat,lo=o.mu?o.m.lon:o.e.lon;o.ll=[la,lo];o.dist=ME?dist(ME,o.ll):null});
+  if(ME&&!FAR){const near=res.filter(o=>o.dist<=RADIO);res.length=0;res.push(...near)}
   res.sort((a,b)=>ME?((a.mu&&a.now?-1e9:0)+a.dist)-((b.mu&&b.now?-1e9:0)+b.dist)||a.ord-b.ord:a.ord-b.ord||(b.mu||0)-(a.mu||0));
   return res;
 }
@@ -552,7 +568,7 @@ function drawGratis(){
   GLIST.forEach((o,i)=>{const c=o.mu?"#ffcf33":o.now||o.cls==="tg"?"#2bd37a":"#7fb4ff";
     const mk=L.circleMarker(o.ll,{radius:o.mu?9:6.5,color:"#0b0c10",weight:2,fillColor:c,fillOpacity:.95}).bindPopup(popup(o),{maxWidth:280});mk.addTo(LMK);o.mk=mk});
   const n=GLIST.length,lab={ahora:"ahora mismo o en las próximas 2 horas",hoy:"hoy",finde:"este finde"}[gf];
-  $("gcount").textContent=n?`${n} planes gratis ${lab}${kids?" para niños":""}${ME?" · ordenados por cercanía":""}`:`Nada gratis ${lab} con este filtro. Prueba «Hoy» o «Este finde».`;
+  $("gcount").textContent=n?`${n} planes gratis ${lab}${kids?" para niños":""}${ME&&!FAR?" a menos de 7 km de ti":""}`:`Nada gratis ${lab} con este filtro. Prueba «Hoy» o «Este finde».`;
   const L2=GLIST.slice(0,gshow);
   $("glist").innerHTML=L2.map((o,i)=>{const t=o.mu?o.m.t:o.e.t,pl=o.mu?o.m.p:o.e.p,em=o.mu?"🏛️":(o.e.k.split(" ")[0]);
     return `<button class="gi" data-i="${i}"><span class="em">${em}</span><span><b>${esc(t)}</b><span class="pl">${esc(pl)}</span></span><span class="tm ${o.cls}">${esc(o.lab)}${o.dist!=null?`<small>${fmtD(o.dist)}</small>`:""}</span></button>`}).join("")+(n>gshow?`<button class="more" id="gmore">Ver más (${n-gshow})</button>`:"");
