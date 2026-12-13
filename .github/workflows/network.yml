@@ -10,6 +10,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - name: Descargar GTFS Metro y Cercanías (CRTM, datos abiertos)
@@ -27,3 +29,8 @@ jobs:
           git add docs/data/network.json
           git diff --cached --quiet || git commit -m "Red actualizada $(date -u +%F)"
           git push
+      - name: Copiar a gh-pages
+        run: |
+          git fetch --unshallow 2>/dev/null || true
+          git subtree split --prefix docs -b gh-pages-tmp
+          git push -f origin gh-pages-tmp:gh-pages
