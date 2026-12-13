@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>AEMET - Avisos de fenómenos meteorológicos adversos - Comunidad de Madrid</title>
+    <link>https://www.aemet.es/es/eltiempo/prediccion/avisos?k=mad</link>
+    <description>Avisos de fenómenos meteorológicos adversos según el Plan Meteoalerta de la Agencia Estatal de Meteorología (AEMET) para Comunidad de Madrid.</description>
+    <language>es</language>
+    <copyright>https://www.aemet.es/es/nota_legal</copyright>
+    <pubDate>2026-12-12T22:50:01+00:00</pubDate>
+    <lastBuildDate>2026-12-12T22:50:01+00:00</lastBuildDate>
+    <image>
+      <url>https://www.aemet.es/imagenes/gif/logo_AEMET_web.gif</url>
+    </image>
+    <item>
+      <title>Estado completo de avisos para Comunidad de Madrid. No hay avisos para Comunidad de Madrid</title>
+      <description>Fichero tar.gz que contiene todos los avisos para Comunidad de Madrid de 23:50 12-12-2026 CET (UTC+1) a 23:59 15-12-2026 CET (UTC+1).</description>
+      <link>https://www.aemet.es/documentos_d/eltiempo/prediccion/avisos/cap/Z_CAP_C_LEMM_20261212225001_AFAC72.tar.gz</link>
+      <guid>Z_CAP_C_LEMM_20261212225001_AFAC72.tar.gz</guid>
+      <pubDate>2026-12-12T22:50:01+00:00</pubDate>
+    </item>
+  </channel>
+</rss>
