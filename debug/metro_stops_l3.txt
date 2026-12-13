@@ -1,0 +1,20 @@
+par_4_271,271,VILLAVERDE BAJO CRUCE,Avda de Andalucía 38,40.35089,-3.69265,A,http://www.crtm.es,0,,Europe/Madrid,2
+par_4_273,273,VILLAVERDE ALTO,Calle del Valle de Tobalina 56,40.34123,-3.71199,A,http://www.crtm.es,0,,Europe/Madrid,2
+par_4_43,43,LEGAZPI,Plaza de Legazpi 2 B,40.39116,-3.69511,A,http://www.crtm.es,0,,Europe/Madrid,2
+acc_4_43_127,43,Plaza de Legazpi,Plaza de Legazpi 1,40.39159,-3.69484,,http://www.crtm.es,2,est_4_43,,0
+acc_4_43_128,43,Beata María Ana de Jesús,Paseo de las Delicias 130,40.39328,-3.69493,,http://www.crtm.es,2,est_4_43,,0
+acc_4_43_783,43,Plaza de Legazpi esquina Bolivar,Plaza de Legazpi 2,40.39139,-3.69454,,http://www.crtm.es,2,est_4_43,,0
+acc_4_43_784,43,Ascensor,Plaza de Legazpi 1,40.39147,-3.69463,,http://www.crtm.es,2,est_4_43,,0
+par_4_44,44,DELICIAS,Paseo de las Delicias 60,40.3999,-3.6942,A,http://www.crtm.es,0,,Europe/Madrid,2
+acc_4_44_129,44,Cáceres,Paseo de las Delicias 78,40.39861,-3.69433,,http://www.crtm.es,2,est_4_44,,0
+acc_4_44_130,44,Ciudad Real,Paseo de las Delicias 60,40.39978,-3.6942,,http://www.crtm.es,2,est_4_44,,0
+acc_4_44_785,44,Pº de las Delicias impares,Paseo de las Delicias 61 A,40.40024,-3.6939,,http://www.crtm.es,2,est_4_44,,0
+acc_4_45_131,45,Paseo de las Delicias,Calle de Palos de la Frontera 42 A,40.40293,-3.69396,,http://www.crtm.es,2,est_4_45,,0
+par_4_47,47,LAVAPIES,Plaza de Lavapiés 7,40.40851,-3.7009,A,http://www.crtm.es,0,,Europe/Madrid,2
+est_4_271,271,VILLAVERDE BAJO CRUCE,Avda de Andalucía 38,40.35089,-3.69265,A,http://www.crtm.es,1,,Europe/Madrid,2
+est_4_273,273,VILLAVERDE ALTO,Calle del Valle de Tobalina 56,40.34123,-3.71199,A,http://www.crtm.es,1,,Europe/Madrid,2
+est_4_43,43,LEGAZPI,Plaza de Legazpi 2 B,40.39116,-3.69511,A,http://www.crtm.es,1,,Europe/Madrid,2
+est_4_44,44,DELICIAS,Paseo de las Delicias 60,40.3999,-3.6942,A,http://www.crtm.es,1,,Europe/Madrid,2
+est_4_47,47,LAVAPIES,Plaza de Lavapiés 7,40.40851,-3.7009,A,http://www.crtm.es,1,,Europe/Madrid,2
+par_4_110,110,LEGAZPI,Plaza de Legazpi 2 B,40.39116,-3.69505,A,http://www.crtm.es,0,est_4_43,,2
+par_4_120,120,NUEVOS MINISTERIOS,Calle de Raimundo Fernández Villaverde 67,40.44662,-3.69241,A,http://www.crtm.es,0,est_90_71,,2
