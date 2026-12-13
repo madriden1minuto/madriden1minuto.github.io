@@ -218,7 +218,7 @@ const fmtMin=m=>m<60?`${m} min`:`${Math.floor(m/60)} h${m%60?" "+(m%60)+" min":"
 function museoWins(m,date){const md=date.slice(5);if(ESPECIAL.has(md))return null;const mo=+date.slice(5,7),summer=mo>=4&&mo<=9;
   const w=(summer&&m.summer)?m.summer:m.w;const key=FEST.has(md)&&w.FEST?"FEST":dowOf(date);return w[key]||[]}
 function evDay(e,date){if(date<e.a||date>e.b||e.x.includes(date))return false;if(e.d.length)return e.d.includes(dowOf(date));return e.a===e.b?date===e.a:true}
-let holdView=false,askedLoc=false,RADIO=7000,GR=null,gf="ahora",kids=false,season=false,ME=null,gshow=60,pendingId=null;
+let gfUser=false,holdView=false,askedLoc=false,RADIO=7000,GR=null,gf="ahora",kids=false,season=false,ME=null,gshow=60,pendingId=null;
 const SEASONS=[
  {lab:"🎄 Navidad",from:"11-20",to:"01-07",re:/navid|belén|belen|nacimiento|cabalgata|reyes magos|nochevieja|campanadas|villancic|zambomb|portal de bel/i},
  {lab:"🎭 Carnaval",from:"02-01",to:"03-10",re:/carnaval|sardina/i},
@@ -252,6 +252,7 @@ const fmtD=m=>m<1000?Math.round(m/10)*10+" m":(m/1000).toFixed(1).replace(".",",
 function gratisItems(){
   const N=mNow(),today=N.date,out=[];
   let days=[today];
+  if(gf==="manana")days=[addDays(today,1)];
   if(gf==="finde"){const dw=N.dow;if(dw==="SA")days=[today,addDays(today,1)];else if(dw==="SU")days=[today];else{const k={MO:5,TU:4,WE:3,TH:2,FR:1}[dw];days=[addDays(today,k),addDays(today,k+1)]}}
   // museos
   const S=season?activeSeason():null;
@@ -261,6 +262,7 @@ function gratisItems(){
       if(d===today){if(N.min>=A&&N.min<B)out.push({mu:1,m,lab:t("free_now",{m:fmtMin(B-N.min)}),cls:"tg",ord:-1,day:d,now:1});
         else if(N.min<A&&gf!=="ahora")out.push({mu:1,m,lab:t("free_today",{a,b}),cls:"ts",ord:A,day:d});
         else if(N.min<A&&A-N.min<=120)out.push({mu:1,m,lab:t("free_in",{m:fmtMin(A-N.min),a}),cls:"ts",ord:A,day:d})}
+      else if(gf==="manana")out.push({mu:1,m,lab:`${a}–${b}`,cls:"ts",ord:A,day:d});
       else if(gf==="finde")out.push({mu:1,m,lab:`${d===days[0]&&days.length>1?t("sat"):t("sun")} ${a}–${b}`,cls:"ts",ord:A+(d!==days[0]?2000:0),day:d})})}));
   // actividades
   (GR?.items||[]).forEach(e=>{if(kids&&!e.n)return;if(S&&!isSeason(e,S))return;
@@ -289,12 +291,17 @@ function drawGratis(){
   if(!LM)return;
   const S=activeSeason(),sb=$("seasonbtn");const sc=S?(GR?.items||[]).filter(e=>isSeason(e,S)).length:0;
   if(S&&sc>=5){sb.hidden=false;sb.textContent=S.lab}else{sb.hidden=true;season=false;sb.setAttribute("aria-pressed","false")}
-  GLIST=gratisItems();LMK.clearLayers();if(LM._ruta){LM._ruta.remove();LM._ruta=null}
+  let autoNote="";
+  GLIST=gratisItems();
+  if(GLIST.length<3&&gf==="ahora"&&!gfUser&&!season){const nowL=GLIST,late=mNow().min>=20*60;let more=[];for(const f of (late?["manana","hoy"]:["hoy","manana"])){gf=f;more=gratisItems().filter(x=>!nowL.some(y=>y.id===x.id));if(more.length)break}
+    GLIST=nowL.concat(more);
+    if(more.length){autoNote=t("auto_note",{lab:gf==="hoy"?t("lab_today"):t("lab_tom")});document.querySelectorAll("#gf button:not([data-f=kids]):not([data-f=season])").forEach(x=>x.setAttribute("aria-pressed",x.dataset.f===gf))}else gf="ahora"}
+  LMK.clearLayers();if(LM._ruta){LM._ruta.remove();LM._ruta=null}
   $("ruta").hidden=!(season&&ME&&!FAR&&GLIST.length>=2);
   GLIST.forEach((o,i)=>{const c=o.mu?"#ffcf33":o.now||o.cls==="tg"?"#2bd37a":"#7fb4ff";
     const mk=L.circleMarker(o.ll,{radius:o.mu?9:6.5,color:"#0b0c10",weight:2,fillColor:c,fillOpacity:.95}).bindPopup(popup(o),{maxWidth:wide()?300:260,autoPanPadding:[20,70]});if(HOVER)mk.bindTooltip(gTip(o),{direction:"top",offset:[0,-6],className:"ltip",opacity:1});mk.addTo(LMK);o.mk=mk});
-  const n=GLIST.length,lab={ahora:t("lab_now"),hoy:t("lab_today"),finde:t("lab_wk")}[gf];
-  $("gcount").textContent=n?t("count",{n,lab})+(kids?t("for_kids"):"")+(ME&&!FAR?t("within"):""):t("none",{lab});
+  const n=GLIST.length,lab={ahora:t("lab_now"),hoy:t("lab_today"),manana:t("lab_tom"),finde:t("lab_wk")}[gf];
+  $("gcount").textContent=(autoNote?autoNote+" · ":"")+(n?t("count",{n,lab})+(kids?t("for_kids"):"")+(ME&&!FAR?t("within"):""):t("none",{lab}));
   const L2=GLIST.slice(0,gshow);
   $("glist").innerHTML=L2.map((o,i)=>{const ttl=o.mu?o.m.t:o.e.t,pl=o.mu?o.m.p:o.e.p,em=o.mu?"🏛️":(o.e.k.split(" ")[0]);
     return `<button class="gi" data-i="${i}"><span class="em">${em}</span><span><b>${esc(ttl)}</b><span class="pl">${esc(pl)}</span></span><span class="tm ${o.cls}">${esc(o.lab)}${o.dist!=null?`<small>${fmtD(o.dist)}</small>`:""}</span></button>`}).join("")+(n>gshow?`<button class="more" id="gmore">${t("more",{n:n-gshow})}</button>`:"");
@@ -304,12 +311,12 @@ function drawGratis(){
 }
 $("gf").onclick=e=>{const b=e.target.closest("button[data-f]");if(!b)return;const f=b.dataset.f;
   if(f==="season"){season=!season;b.setAttribute("aria-pressed",season)}
-  else if(f==="kids"){kids=!kids;b.setAttribute("aria-pressed",kids)}else{gf=f;gshow=60;document.querySelectorAll("#gf button:not([data-f=kids])").forEach(x=>x.setAttribute("aria-pressed",x.dataset.f===f))}
+  else if(f==="kids"){kids=!kids;b.setAttribute("aria-pressed",kids)}else{gf=f;gfUser=true;gshow=60;document.querySelectorAll("#gf button:not([data-f=kids])").forEach(x=>x.setAttribute("aria-pressed",x.dataset.f===f))}
   drawGratis()};
 setInterval(()=>{if(view==="gratis")drawGratis()},60000);
 function openPlan(id){holdView=true;
   let o=GLIST.find(x=>x.id===id);
-  if(!o){for(const f of ["hoy","finde"]){const keep=gf;gf=f;const L2=gratisItems();gf=keep;o=L2.find(x=>x.id===id);if(o){gf=f;document.querySelectorAll("#gf button:not([data-f=kids]):not([data-f=season])").forEach(x=>x.setAttribute("aria-pressed",x.dataset.f===f));drawGratis();o=GLIST.find(x=>x.id===id)||o;break}}}
+  if(!o){for(const f of ["hoy","manana","finde"]){const keep=gf;gf=f;const L2=gratisItems();gf=keep;o=L2.find(x=>x.id===id);if(o){gf=f;document.querySelectorAll("#gf button:not([data-f=kids]):not([data-f=season])").forEach(x=>x.setAttribute("aria-pressed",x.dataset.f===f));drawGratis();o=GLIST.find(x=>x.id===id)||o;break}}}
   if(!o){const e=(GR?.items||[]).find(x=>x.id===id);if(!e)return;o={e,id,lab:t("checkdates"),cls:"ts",ll:[e.lat,e.lon],dist:ME?dist(ME,[e.lat,e.lon]):null}}
   if(!o.mk){o.mk=L.circleMarker(o.ll,{radius:8,color:"#0b0c10",weight:2,fillColor:"#7fb4ff",fillOpacity:.95}).bindPopup(popup(o),{maxWidth:280}).addTo(LMK)}
   if(!wide())$("mapwrap").scrollIntoView({behavior:"smooth",block:"start"});
