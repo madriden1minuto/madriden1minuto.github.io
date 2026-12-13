@@ -205,7 +205,19 @@ $("pack").onclick=async()=>{const cvs=[...$("grid").querySelectorAll("canvas")];
   const files=await Promise.all(cvs.map(async(cv,i)=>new File([await toBlob(cv)],`${T("zip")}-${i+1}.png`,{type:"image/png"})));
   if(navigator.canShare&&navigator.canShare({files})){try{await navigator.share({files});return}catch(e){}}
   if(window.JSZip){const z=new JSZip();files.forEach(f=>z.file(f.name,f));const b=await z.generateAsync({type:"blob"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=`${T("zip")}.zip`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}};
-$("cam").onchange=e=>loadFile(e.target.files[0]);$("gal").onchange=e=>loadFile(e.target.files[0]);
+$("cam").onchange=e=>loadFile(e.target.files[0]);
+// cámara en directo (funciona en ordenador, tableta y móvil); si no hay permiso, se usa la cámara del sistema
+let stream=null,facing="user";
+async function openCam(){try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1280},height:{ideal:1280}},audio:false});
+    const v=$("vid");v.srcObject=stream;v.classList.toggle("back",facing!=="user");$("camov").hidden=false;await v.play().catch(()=>{})}
+  catch(e){console.warn("cámara",e);closeCam();$("cam").click()}}
+function closeCam(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}$("camov").hidden=true}
+$("cambtn").onclick=()=>{if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)openCam();else $("cam").click()};
+$("camx").onclick=closeCam;
+$("camflip").onclick=()=>{facing=facing==="user"?"environment":"user";if(stream){stream.getTracks().forEach(t=>t.stop())}openCam()};
+$("snap").onclick=()=>{const v=$("vid");if(!v.videoWidth)return;const c=document.createElement("canvas");c.width=v.videoWidth;c.height=v.videoHeight;const x=c.getContext("2d");
+  if(facing==="user"){x.translate(c.width,0);x.scale(-1,1)}x.drawImage(v,0,0);closeCam();
+  c.toBlob(b=>loadFile(new File([b],"selfie.jpg",{type:"image/jpeg"})),"image/jpeg",.92)};$("gal").onchange=e=>loadFile(e.target.files[0]);
 $("newphoto").onclick=()=>{$("step1").hidden=false;$("work").hidden=true;$("cam").value="";$("gal").value="";scrollTo({top:0,behavior:"smooth"})};
 $("otro").onclick=generate;
 $("mode").onclick=e=>{const b=e.target.closest("button[data-m]");if(!b)return;mode=b.dataset.m;[...$("mode").children].forEach(x=>x.setAttribute("aria-pressed",x===b));

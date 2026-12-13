@@ -28,7 +28,7 @@
     <h1 data-s="h1">Tu cara = pack de 8 stickers</h1>
     <p data-s="lead">Una foto de tu cara y la web te hace 8 stickers para tus chats.</p>
     <div class="pick">
-      <label class="btn main"><span data-s="cam">📸 Hacer selfie</span><input id="cam" type="file" accept="image/*" capture="user" hidden></label>
+      <button class="btn main" id="cambtn"><span data-s="cam">📸 Hacer selfie</span></button><input id="cam" type="file" accept="image/*" capture="user" hidden>
       <label class="btn"><span data-s="gal">🖼️ Elegir foto</span><input id="gal" type="file" accept="image/*" hidden></label>
     </div>
     <p class="tip" data-s="tip">💡 Mejor: cara de frente, buena luz, fondo sencillo.</p>
@@ -58,6 +58,10 @@
   <a class="cta" href="https://whatsapp.com/channel/0029VbDjAQFBVJlCqDfpDZ2p" target="_blank" rel="noopener" data-s="cta">🔔 Síguenos gratis · Madrid en 1 Minuto</a>
   <p class="legal" data-s="legal">Hecho con ayuda de IA.</p>
 </main>
+<div class="camov" id="camov" hidden>
+  <video id="vid" playsinline autoplay muted></video>
+  <div class="camui"><button class="btn ghost" id="camx">✕</button><button class="snap" id="snap" aria-label="Foto"></button><button class="btn ghost" id="camflip">🔄</button></div>
+</div>
 <iframe id="facefr" src="face.html" title="face" hidden></iframe>
 <script src="../vendor/selfie/selfie_segmentation.js"></script>
 <script src="../vendor/jszip/jszip.min.js"></script>
