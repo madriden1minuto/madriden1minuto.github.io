@@ -1,0 +1,29 @@
+name: Red (mapa) — datos estáticos CRTM
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 3 * * 1"   # lunes 03:17 UTC: refrescar mapa semanalmente
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Descargar GTFS Metro y Cercanías (CRTM, datos abiertos)
+        run: |
+          mkdir -p raw
+          curl -sSL -o raw/metro.zip "https://www.arcgis.com/sharing/rest/content/items/5c7f2951962540d69ffe8f640d94c246/data"
+          curl -sSL -o raw/cercanias.zip "https://www.arcgis.com/sharing/rest/content/items/1a25440bf66f499bae2657ec7fb40144/data"
+          ls -la raw
+      - name: Construir network.json
+        run: python scripts/build_network.py raw/metro.zip raw/cercanias.zip docs/data/network.json
+      - name: Guardar
+        run: |
+          git config user.name "madrid-ahora-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add docs/data/network.json
+          git diff --cached --quiet || git commit -m "Red actualizada $(date -u +%F)"
+          git push

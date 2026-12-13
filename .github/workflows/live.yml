@@ -1,0 +1,26 @@
+name: Datos en vivo (cada 10 min)
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "*/10 * * * *"
+permissions:
+  contents: write
+concurrency: { group: live, cancel-in-progress: false }
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q requests beautifulsoup4
+      - name: Recoger avisos CRTM y precio luz REE
+        run: python scripts/live.py docs/data/live.json
+      - name: Guardar
+        run: |
+          git config user.name "madrid-ahora-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add docs/data/live.json
+          git diff --cached --quiet || git commit -m "live $(date -u +%H:%M)"
+          git push || (git pull --rebase && git push)
