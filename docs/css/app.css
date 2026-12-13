@@ -293,3 +293,34 @@ body.v-gratis .chips,body.v-gratis .shell .ctl .all{display:none!important}
 .tour-next{background:#ffcf33;color:#111;font-weight:800;border-radius:12px;padding:9px 14px;cursor:pointer}
 
 @media (max-width:899px){.shell .leaflet-popup-content{margin:10px 12px;font-size:13px}.shell .leaflet-popup-content b{font-size:14px}}
+
+/* ---------- NADSTROIKA precios y avisos (extra.js) */
+.alertas{display:flex;align-items:center;gap:12px;margin:0 16px 12px;padding:12px 14px;border-radius:18px;border:1px solid;font-size:14px}
+.alertas.lv-amarillo{background:#2a2410;border-color:#6b5a12}
+.alertas.lv-naranja{background:#2d1b0c;border-color:#8a4a12}
+.alertas.lv-rojo{background:#2d0f14;border-color:#8a1a2a}
+.alertas .alic{font-size:22px}
+.alertas div{flex:1;min-width:0;display:flex;flex-direction:column}
+.alertas span{color:#d8dae0;font-size:13px}
+.alertas .almore{display:inline;font-size:12px;color:var(--soft)}
+.alertas a{color:var(--ink);font-weight:700;font-size:13px;white-space:nowrap;text-decoration:none;border-bottom:1px solid currentColor}
+@media (max-width:600px){.alertas{flex-wrap:wrap}.alertas a{margin-left:34px}}
+.precios{display:flex;flex-direction:column;gap:14px;margin-top:14px}
+@media (min-width:1200px){.luzbig .precios{display:grid;grid-template-columns:1fr 1fr;align-items:start}}
+.xcard{background:var(--s1);border:1px solid var(--line);border-radius:24px;padding:18px}
+.xcard h4{margin:0;font-size:18px;font-weight:800}
+.xcard>small{display:block;color:var(--soft);font-size:12.5px;margin:3px 0 12px}
+.xnote{color:var(--soft);font-size:12px;margin:10px 0 0}
+.xlinks{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.xlinks a{font-size:13px;font-weight:700;color:var(--ink);background:var(--s2);border-radius:999px;padding:8px 12px;text-decoration:none}
+.ztags{display:flex;gap:8px;flex-wrap:wrap}
+.ztag{min-width:56px;min-height:44px;border-radius:14px;border:2px solid var(--line);font-weight:900;font-size:15px;color:#111;cursor:pointer;padding:0 12px}
+.z-0{background:#3b82f6;color:#fff}.z-eco{background:linear-gradient(90deg,#3b82f6 50%,#22c55e 50%);color:#fff}.z-c{background:#22c55e}.z-b{background:#facc15}.z-a{background:var(--s2);color:var(--ink)}
+.ztag[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 3px rgba(255,255,255,.15)}
+.zres{margin-top:12px;background:var(--s2);border-radius:16px;padding:12px 14px;font-size:14px;line-height:1.55}
+.fseg{margin:0 0 6px}
+.flist{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.frow{display:flex;align-items:center;gap:12px;background:var(--s2);border-radius:16px;padding:10px 12px}
+.fp{font-size:20px;font-weight:900;min-width:78px}.fp small{font-size:11px;color:var(--soft);font-weight:700;margin-left:2px}
+.fi{flex:1;min-width:0;display:flex;flex-direction:column}.fi b{font-size:14px}.fi span{font-size:12px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fi em{font-style:normal;font-size:12px;color:var(--green);font-weight:700}
+.fgo{font-size:20px;text-decoration:none;padding:6px}

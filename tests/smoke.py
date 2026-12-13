@@ -57,6 +57,39 @@ async def web():
             ok(not mods, f"[{nombre}] módulos sin errores {mods}")
             ok(not errs, f"[{nombre}] sin errores de JavaScript {errs[:3]}")
             await ctx.close()
+        # nadstroika precios y avisos (datos simulados: no depende de AEMET ni del Ministerio)
+        import json as _j, datetime as _dt
+        now=_dt.datetime.now(_dt.timezone.utc)
+        fake_al={"items":[{"src":"AEMET","level":"amarillo","es":"Aviso amarillo por nieve en Sierra de Madrid","en":"Yellow warning for snow","from":now.isoformat(),"to":(now+_dt.timedelta(hours=6)).isoformat(),"url":"https://www.aemet.es/es/eltiempo/prediccion/avisos?k=mad"}]}
+        fake_fu={"updated":now.isoformat(),"avg":{"g":1.55,"d":1.45},"st":[{"n":f"Prueba {i}","a":"Calle Mayor 1","m":"Madrid","lat":40.41+i*0.002,"lon":-3.70,"g":1.40+i*0.01,"d":1.30+i*0.01} for i in range(12)]}
+        for nombre, vp, movil in (("ordenador", (1440, 900), False), ("móvil", (390, 844), True)):
+            ctx = await b.new_context(viewport={"width": vp[0], "height": vp[1]}, has_touch=movil, locale="es-ES", timezone_id="Europe/Madrid")
+            pg = await ctx.new_page(); errs = []
+            pg.on("pageerror", lambda e: errs.append(str(e)))
+            await pg.route("**/data/alerts.json*", lambda r: r.fulfill(status=200, content_type="application/json", body=_j.dumps(fake_al)))
+            await pg.route("**/data/fuel.json*", lambda r: r.fulfill(status=200, content_type="application/json", body=_j.dumps(fake_fu)))
+            await pg.goto(f"http://127.0.0.1:{PORT}/?notour"); await pg.wait_for_timeout(2000)
+            ok(await pg.is_visible("#alertas") and "nieve" in await pg.inner_text("#alertas"), f"[{nombre}] banner de avisos visible")
+            sel = "nav.bot" if movil else ".tabs"
+            ok("Precios" in await pg.inner_text(f'{sel} button[data-v="luz"]'), f"[{nombre}] pestaña Precios")
+            await pg.click(f'{sel} button[data-v="luz"]'); await pg.wait_for_timeout(600)
+            ok(await pg.is_visible("#zbe"), f"[{nombre}] ZBE visible")
+            await pg.click('#zbe [data-z="c"]'); await pg.wait_for_timeout(200)
+            ok("Distrito Centro" in await pg.inner_text("#zbe .zres"), f"[{nombre}] ZBE responde (etiqueta C)")
+            ok(await pg.locator("#fuel .frow").count() == 5, f"[{nombre}] gasolina: 5 más baratas")
+            await pg.click('#fuel [data-fk="dsl"]'); await pg.wait_for_timeout(200)
+            ok("1,300" in await pg.inner_text("#fuel"), f"[{nombre}] gasolina: diésel")
+            mods = await pg.evaluate("window.__errores||[]")
+            ok(not mods and not errs, f"[{nombre}] precios sin errores {mods} {errs[:2]}")
+            await ctx.close()
+        # sin datos: no aparecen ni banner ni gasolina, y nada se rompe
+        ctx = await b.new_context(locale="es-ES"); pg = await ctx.new_page(); errs=[]
+        pg.on("pageerror", lambda e: errs.append(str(e)))
+        await pg.route("**/data/alerts.json*", lambda r: r.fulfill(status=404, body=""))
+        await pg.route("**/data/fuel.json*", lambda r: r.fulfill(status=404, body=""))
+        await pg.goto(f"http://127.0.0.1:{PORT}/?notour"); await pg.wait_for_timeout(1500)
+        ok(await pg.locator("#alertas").count()==0 and await pg.locator("#fuel").count()==0 and not errs, "[sin datos] nada visible y sin errores")
+        await ctx.close()
         # tutorial + idioma
         ctx = await b.new_context(viewport={"width": 390, "height": 844}, has_touch=True, locale="es-ES"); pg = await ctx.new_page(); errs=[]
         pg.on("pageerror", lambda e: errs.append(str(e)))

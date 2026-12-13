@@ -237,7 +237,7 @@ async function initGratis(){
 let FAR=false;
 function locate(user){if(!navigator.geolocation){if(user)alert("Tu navegador no permite ubicación.");return}
   $("loc").innerHTML="📍 <span class=lt>"+t("locating")+"</span>";
-  navigator.geolocation.getCurrentPosition(p=>{ME=[p.coords.latitude,p.coords.longitude];
+  navigator.geolocation.getCurrentPosition(p=>{ME=[p.coords.latitude,p.coords.longitude];window.__me=ME;try{dispatchEvent(new Event("melocated"))}catch(e){}
     FAR=dist(ME,[40.4168,-3.7038])>35000;$("loc").innerHTML="📍 <span class=lt>"+(FAR?t("outmad"):t("here"))+"</span>";
     if(LM._me)LM._me.remove();if(LM._rad)LM._rad.remove();
     LM._me=L.marker(ME,{icon:L.divIcon({className:"",html:'<div class="me"></div>',iconSize:[18,18],iconAnchor:[9,9]}),zIndexOffset:1000,keyboard:false}).addTo(LM);

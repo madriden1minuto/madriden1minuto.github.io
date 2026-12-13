@@ -20,7 +20,7 @@ jobs:
       - name: Datos actuales de la web
         run: |
           git fetch -q origin gh-pages || true
-          for f in live gratis; do git show origin/gh-pages:data/$f.json > docs/data/$f.json 2>/dev/null || true; done
+          for f in live gratis alerts fuel; do git show origin/gh-pages:data/$f.json > docs/data/$f.json 2>/dev/null || true; done
       - name: Pruebas automáticas
         run: python tests/smoke.py docs
       - name: Marcar como versión estable
