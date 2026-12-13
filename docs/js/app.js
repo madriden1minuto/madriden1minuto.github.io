@@ -154,6 +154,44 @@ $("d-hoy").onclick=()=>{day="hoy";$("d-hoy").setAttribute("aria-pressed","true")
 $("d-man").onclick=()=>{day="man";$("d-man").setAttribute("aria-pressed","true");$("d-hoy").setAttribute("aria-pressed","false");drawLuz()};
 
 
+
+// ======================= LUZ · vista amplia para ordenador y tableta
+let dayBig="hoy";
+function drawLuzBig(){
+  const el=$("luzbig");if(!el)return;const L2=LIVE?.luz||{},T=L2.today,M=L2.tomorrow,d=dayBig==="hoy"?T:M;
+  const f=x=>x.toFixed(3).replace(".",","),f2=x=>x.toFixed(2).replace(".",",");
+  const seg=`<div class="lb-seg"><button data-d="hoy" aria-pressed="${dayBig==="hoy"}">Hoy</button><button data-d="man" aria-pressed="${dayBig!=="hoy"}" ${M?"":"disabled title='Se publica hacia las 20:15'"}>Mañana${M?"":" (20:15)"}</button></div>`;
+  if(!d){el.innerHTML=`<div class="lb-h"><h2>⚡ Precio de la luz</h2>${seg}</div><div class="lb-card">Sin datos todavía. Red Eléctrica publica los precios de mañana hacia las 20:15.</div>`;return}
+  const v=d.prices,min=Math.min(...v),max=Math.max(...v),avg=v.reduce((a,b)=>a+b)/24,iMin=v.indexOf(min),iMax=v.indexOf(max);
+  const N=mNow(),h=dayBig==="hoy"?Math.floor(N.min/60):iMin;
+  const lv=x=>x<=avg*.85?"#2bd37a":x>=avg*1.12?"#ff4d4d":"#ffb020";
+  const lab=x=>x<=avg*.85?"Hora barata":x>=avg*1.12?"Hora cara":"Precio medio";
+  let best=0,bs=1e9;for(let i=(dayBig==="hoy"?Math.max(6,h):6);i<=21;i++){const s3=v[i]+v[i+1]+v[i+2];if(s3<bs){bs=s3;best=i}}
+  const pct=Math.round((v[h]-min)/(max-min||1)*100);
+  // gráfico de barras
+  const W=1000,H=240,bw=W/24;const y=q=>H-24-(q-min*.85)/(max-min*.85||1)*(H-50);
+  let bars="";v.forEach((q,i)=>{const past=dayBig==="hoy"&&i<h;bars+=`<rect x="${i*bw+3}" y="${y(q)}" width="${bw-6}" height="${H-24-y(q)}" rx="5" fill="${lv(q)}" opacity="${past?.3:i===h&&dayBig==="hoy"?1:.8}"/>`+(i%3===0?`<text x="${i*bw+bw/2}" y="${H-6}" text-anchor="middle" font-size="13" fill="#8b8f9c">${i}h</text>`:"")});
+  const ya=y(avg);bars+=`<line x1="0" x2="${W}" y1="${ya}" y2="${ya}" stroke="#fff" stroke-opacity=".35" stroke-dasharray="4 6"/><text x="${W-4}" y="${ya-6}" text-anchor="end" font-size="13" fill="#cfd2da">media ${f(avg)}</text>`;
+  if(dayBig==="hoy"&&M){const m2=M.prices;bars+=`<path d="${m2.map((q,i)=>(i?"L":"M")+(i*bw+bw/2)+" "+y(q)).join(" ")}" fill="none" stroke="#7fb4ff" stroke-width="2.5" stroke-dasharray="2 5"/>`}
+  if(dayBig==="hoy")bars+=`<text x="${h*bw+bw/2}" y="${y(v[h])-8}" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">ahora</text>`;
+  const cmp=(dayBig==="hoy"&&M)?(()=>{const a2=M.prices.reduce((a,b)=>a+b)/24,p=Math.round((a2/avg-1)*100);return `<div class="lb-card"><small>📅 Mañana frente a hoy</small><b style="color:${p>0?"#ff4d4d":"#2bd37a"}">${p>0?"+":""}${p}%</b><span>Media mañana ${f(a2)} €/kWh · línea azul en el gráfico</span></div>`})():`<div class="lb-card"><small>📊 Media del día</small><b>${f(avg)}</b><span>€/kWh sin impuestos</span></div>`;
+  el.innerHTML=`<div class="lb-h"><div><h2>⚡ Precio de la luz ${dayBig==="hoy"?"hoy":"mañana"}</h2><span>PVPC · ${esc(d.date)} · Red Eléctrica de España</span></div>${seg}</div>
+   <div class="lb-top">
+     <div class="lb-card lb-now"><div class="ring" style="background:conic-gradient(${lv(v[h])} ${Math.max(8,pct)}%,#262a33 0)"><div><b>${f(v[h])}</b><small>€/kWh</small></div></div><div><small>${dayBig==="hoy"?`Ahora · ${h}:00–${h+1}:00`:"La hora más barata"}</small><h3 style="color:${lv(v[h])}">${lab(v[h])}</h3><span>${v[h]<=avg*.85?"Buen momento para lavadora y lavavajillas":v[h]>=avg*1.12?"Si puedes, espera":"Ni barata ni cara"}</span></div></div>
+     <div class="lb-card"><small>🟢 Más barata</small><b>${iMin}–${iMin+1} h</b><span>${f(min)} €/kWh</span></div>
+     <div class="lb-card"><small>🔴 Más cara</small><b>${iMax}–${iMax+1} h</b><span>${f(max)} €/kWh</span></div>
+     ${cmp}
+   </div>
+   <div class="lb-chart"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Precio de la luz por horas">${bars}</svg></div>
+   <div class="lb-grid">${v.map((q,i)=>`<div class="lb-t ${dayBig==="hoy"&&i<h?"past":""} ${dayBig==="hoy"&&i===h?"now":""}" style="box-shadow:inset 0 -4px 0 ${lv(q)}"><b>${i}h</b><span>${f(q)}</span></div>`).join("")}</div>
+   <div class="lb-tips">
+     <div class="lb-card"><small>💡 Mejor tramo de 3 horas${dayBig==="hoy"?" que queda hoy":""}</small><b>${best}:00 – ${best+3}:00</b><p>Lavadora, lavavajillas, horno o cargar el coche. Media del tramo: ${f(bs/3)} €/kWh.</p></div>
+     <div class="lb-card"><small>🧺 Una lavadora (≈1 kWh, estimación)</small><b>${dayBig==="hoy"?`ahora ${f2(v[h])} € · a las ${best}h ${f2(v[best])} €`:`${f2(min)} € – ${f2(max)} €`}</b><p>Solo el término de energía PVPC sin impuestos; tu factura incluye además potencia, impuestos y alquiler de contador.</p></div>
+   </div>`;
+  el.querySelectorAll(".lb-seg button").forEach(b=>b.onclick=()=>{if(b.disabled)return;dayBig=b.dataset.d;drawLuzBig()});
+}
+setInterval(()=>{if(view==="luz"&&wide())safe("luz amplia",drawLuzBig)},60000);
+
 // ======================= GRATIS (mapa real + actividades oficiales)
 const MUSEOS=[
  {t:"Museo del Prado",p:"Paseo del Prado s/n",lat:40.41378,lon:-3.69212,u:"https://www.museodelprado.es/visita-museo",
@@ -306,7 +344,7 @@ async function load(){
   const u=new Date(LIVE.updated),mins=Math.round((Date.now()-u)/60000);
   $("upd").textContent=u.toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit",timeZone:"Europe/Madrid"})+(mins>30?" · hace "+mins+" min":"");
   $("live").classList.toggle("stale",mins>30||!!LIVE.transport?.stale);
-  safe("estado",drawModes);safe("lista metro",()=>drawList("metro"));safe("lista cercanías",()=>drawList("cercanias"));safe("autobuses",drawOther);safe("mi línea",drawFav);safe("luz",drawLuz);
+  safe("estado",drawModes);safe("lista metro",()=>drawList("metro"));safe("lista cercanías",()=>drawList("cercanias"));safe("autobuses",drawOther);safe("mi línea",drawFav);safe("luz",drawLuz);safe("luz amplia",drawLuzBig);
   await ensureMap();if(!LM)return;const keepSel=selLine;safe("mapa transporte",drawTransport);if(ME)STN.forEach(s=>s.dist=dist(ME,[s.lat,s.lon]));
   applyMode(first);if(keepSel&&!first){const [m,i]=keepSel.split(":");const c=LM.getCenter(),z=LM.getZoom();selectLine(m,i);LM.setView(c,z,{animate:false})}
   first=false;

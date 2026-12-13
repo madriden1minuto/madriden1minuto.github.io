@@ -50,6 +50,7 @@ async def web():
             ok("Cargando" not in txt and len(txt) > 5, f"[{nombre}] Gratis: «{txt[:60]}»")
             await pg.click(f'{sel} button[data-v="luz"]'); await pg.wait_for_timeout(500)
             ok(len(await pg.inner_text("#luz")) > 10, f"[{nombre}] Luz muestra datos")
+            if not movil: ok("Precio de la luz" in await pg.inner_text("#luzbig"), "[ordenador] Luz en vista amplia")
             await pg.click(f'{sel} button[data-v="cercanias"]'); await pg.wait_for_timeout(800)
             ok(await pg.locator("#list-cercanias .row").count() >= 8, f"[{nombre}] lista de Cercanías")
             mods = await pg.evaluate("window.__errores||[]")

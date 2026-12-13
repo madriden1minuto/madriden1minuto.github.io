@@ -231,3 +231,35 @@ body.v-gratis .chips,body.v-gratis .shell .ctl .all{display:none!important}
   .hint{font-size:12px;display:block}
 }
 @media (min-width:1300px){.app{grid-template-columns:minmax(0,1fr) 420px}.brand{font-size:28px}}
+
+/* ---------- luz: vista amplia (ordenador y tableta) */
+.luzbig{display:none}
+@media (min-width:900px){
+  body.v-luz #mapwrap{display:none}
+  body.v-luz .luzbig{display:block;overflow-y:auto;padding:22px 26px 40px;min-height:0}
+  body.v-luz #v-luz{display:none!important}
+}
+.lb-h{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:18px}
+.lb-h h2{margin:0;font-size:28px;letter-spacing:-.02em}
+.lb-h span{color:var(--soft);font-size:14px}
+.lb-seg{display:flex;gap:6px}
+.lb-seg button{padding:8px 14px;border-radius:12px;background:var(--s1);border:1px solid var(--line);font-weight:700;color:var(--soft)}
+.lb-seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.lb-top{display:grid;grid-template-columns:minmax(260px,1.1fr) repeat(3,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.lb-card{background:var(--s1);border:1px solid var(--line);border-radius:20px;padding:16px 18px}
+.lb-card small{display:block;color:var(--soft);font-size:12.5px;font-weight:700;margin-bottom:6px}
+.lb-card b{display:block;font-size:26px;letter-spacing:-.02em}
+.lb-card span{color:var(--soft);font-size:13px}
+.lb-now{display:flex;align-items:center;gap:18px}
+.lb-now .ring{width:110px;height:110px}.lb-now .ring div{width:92px;height:92px}
+.lb-now .ring b{font-size:24px}
+.lb-now h3{margin:0;font-size:22px}
+.lb-chart{background:var(--s1);border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:14px}
+.lb-chart svg{width:100%;height:240px;display:block}
+.lb-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;margin-bottom:14px}
+.lb-t{border-radius:12px;padding:8px 4px;text-align:center;background:var(--s1);border:1px solid var(--line);position:relative}
+.lb-t b{display:block;font-size:13px}.lb-t span{font-size:11.5px;color:#d7dae2}
+.lb-t.past{opacity:.38}.lb-t.now{outline:2px solid #fff;outline-offset:1px}
+.lb-tips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.lb-tips .lb-card p{margin:4px 0 0;font-size:14px;line-height:1.5}
+@media (max-width:1200px){.lb-top{grid-template-columns:repeat(2,minmax(0,1fr))}.lb-grid{grid-template-columns:repeat(8,minmax(0,1fr))}}
