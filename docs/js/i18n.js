@@ -44,7 +44,7 @@ locating:"定位中…",outmad:"不在马德里",here:"你在这里",noperm:"无
 tour:["👋 <b>欢迎使用 Madrid Ahora</b><br>马德里地铁、近郊火车、电价和免费活动，实时更新。30 秒带你看完。","🗺️ <b>地图</b><br>点击线路或车站即可查看通知。有问题的车站会闪黄色。","🔍 <b>搜索车站</b><br>输入名称，地图会自动飞过去。","📍 <b>我在哪</b><br>显示离你最近的车站及其运行状态。","⭐ <b>你的线路</b><br>加星后它会一直显示在最上面。","🆓 <b>免费</b><br>附近的免费博物馆和活动：现在、今天或本周末。","⚡ <b>电价</b><br>每小时电价和开洗衣机的最佳时间。","🎨 <b>贴纸</b><br>把你的照片变成漫画，配上马德里俚语，发 WhatsApp。","🌐 <b>语言</b><br>随时在这里切换。好了，尽情享受马德里吧！"],next:"下一步 →",skip:"跳过",done:"开始！",help:"帮助",lang:"语言"}
 };
 (function(){let L="es";try{L=localStorage.getItem("lang")||""}catch(e){}
-  if(!L||!I18N[L]){const n=(navigator.languages||[navigator.language||"es"]).map(x=>String(x).slice(0,2).toLowerCase());L=n.find(x=>I18N[x])||"es"}
+  if(!L||!I18N[L])L="es"; // por defecto siempre español; el usuario lo cambia si quiere
   window.LANG=L;document.documentElement.lang=L})();
 window.t=function(k,v){let s=(I18N[LANG]&&I18N[LANG][k]);if(s==null)s=I18N.es[k];if(s==null)return k;if(v&&typeof s==="string")for(const x in v)s=s.split("{"+x+"}").join(v[x]);return s};
 window.applyI18n=function(root){(root||document).querySelectorAll("[data-i]").forEach(e=>e.textContent=t(e.dataset.i));(root||document).querySelectorAll("[data-ih]").forEach(e=>e.innerHTML=t(e.dataset.ih));(root||document).querySelectorAll("[data-ip]").forEach(e=>e.placeholder=t(e.dataset.ip))};

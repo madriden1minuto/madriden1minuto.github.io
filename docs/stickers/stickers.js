@@ -27,7 +27,7 @@ ro:{classic:["Ce faci?","Mă ocup","Incredibil","Salut!"],bubble:["Ne vedem?","U
 zh:{classic:["你好呀！","收到","太牛了","在吗？"],bubble:["约吗？","你在哪？","走吗？","5分钟到"],shades:["酷毙了","周末模式","躺平中"],xmas:["圣诞快乐！","节日快乐！"],party:["恭喜！","开派对！"],crown:["我最棒","马德里第一"],metro:["在坐地铁","5分钟到","没信号"],cana:["喝一杯？","再来一轮","干杯！"],love:["爱你","你最棒"],lol:["哈哈哈","笑死"],morning:["早上好！","咖啡续命"],night:["晚安","睡觉了"],shock:["什么？！","不会吧！","太离谱了"],ok:["好的","搞定","没问题"],thanks:["谢谢！","太感谢了"],late:["要迟到了","马上到"]}
 };
 let LANG="es";try{LANG=localStorage.getItem("lang")||""}catch(e){}
-if(!UI[LANG]){const n=(navigator.languages||[navigator.language||"es"]).map(x=>String(x).slice(0,2));LANG=n.find(x=>UI[x])||"es"}
+if(!UI[LANG])LANG="es";
 const T=k=>(UI[LANG]||UI.es)[k]??UI.es[k];
 function applyLang(){document.documentElement.lang=LANG;document.querySelectorAll("[data-s]").forEach(e=>e.textContent=T(e.dataset.s));document.querySelectorAll("[data-sh]").forEach(e=>e.innerHTML=T(e.dataset.sh));document.querySelectorAll("[data-sp]").forEach(e=>e.placeholder=T(e.dataset.sp))}
 $("lang").innerHTML=Object.entries(LN).map(([k,v])=>`<option value="${k}" ${k===LANG?"selected":""}>🌐 ${v}</option>`).join("");

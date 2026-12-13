@@ -1,0 +1,19 @@
+name: probe fuentes
+on: { workflow_dispatch: }
+permissions: { contents: write }
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p debug
+          for u in CAP_AFAC72_RSS CAP_AFAZ722802_RSS CAP_AFAP28_RSS; do
+            curl -sSL -A "Mozilla/5.0" "https://www.aemet.es/documentos_d/eltiempo/prediccion/avisos/rss/$u.xml" -o debug/$u.xml -w "$u %{http_code} %{size_download}\n" >> debug/codes.txt
+          done
+          curl -sSL -A "Mozilla/5.0" -H "Accept: application/json" "https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/FiltroCCAA/13" -o debug/fuel.json -w "fuel %{http_code} %{size_download}\n" >> debug/codes.txt
+          python3 -c "import json;d=json.load(open('debug/fuel.json',encoding='utf-8-sig'));L=d['ListaEESSPrecio'];print(d.get('Fecha'),len(L));print(json.dumps(L[0],ensure_ascii=False)[:1500])" > debug/fuel_sum.txt 2>&1 || true
+          rm -f debug/fuel.json
+          head -c 3000 debug/CAP_AFAC72_RSS.xml > debug/rss_head.txt || true
+          git config user.name madrid-ahora-bot; git config user.email actions@users.noreply.github.com
+          git add debug; git commit -m probe; git push
