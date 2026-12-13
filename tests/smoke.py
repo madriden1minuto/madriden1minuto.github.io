@@ -74,8 +74,10 @@ async def web():
         ctx = await b.new_context(viewport={"width": 1100, "height": 900}, locale="es-ES"); pg = await ctx.new_page(); errs = []
         pg.on("pageerror", lambda e: errs.append(str(e)))
         await pg.goto(f"http://127.0.0.1:{PORT}/stickers/"); await pg.wait_for_timeout(1200)
-        await pg.click("#nophoto"); await pg.wait_for_timeout(1500)
-        ok(await pg.locator("#grid canvas").count() == 4, "[stickers] genera 4 stickers")
+        await pg.set_input_files("#gal", os.path.join(os.path.dirname(__file__), "sample.jpg")); await pg.wait_for_timeout(25000)
+        ok(await pg.locator("#grid canvas").count() == 8, "[stickers] genera un pack de 8")
+        await pg.click("#grid canvas >> nth=0"); await pg.wait_for_timeout(500)
+        ok(await pg.is_visible("#selbox"), "[stickers] se puede elegir y enviar")
         ok(not errs, f"[stickers] sin errores de JavaScript {errs[:3]}")
         await ctx.close()
         await b.close()

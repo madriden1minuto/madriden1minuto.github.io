@@ -3,72 +3,64 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Crea tu sticker de Madrid · Madrid en 1 Minuto</title>
-<meta name="description" content="Haz una foto y crea stickers caricatura con frases de Madrid para WhatsApp. Tu foto no sale de tu móvil.">
-<meta property="og:title" content="🎨 Crea tu sticker de Madrid">
-<meta property="og:description" content="Tu foto + una frase madrileña = sticker caricatura para WhatsApp. Gratis y sin subir tu foto a ningún sitio.">
+<title>Stickers Madrid · Madrid en 1 Minuto</title>
+<meta name="description" content="Haz una foto y crea un pack de stickers con tu cara para WhatsApp y Telegram. Tu foto no sale de tu móvil.">
+<meta property="og:title" content="🎨 Stickers con tu cara · Madrid en 1 Minuto">
+<meta property="og:description" content="Una foto = un pack de 8 stickers con tu cara para tus chats. Gratis y sin subir tu foto a ningún sitio.">
 <meta property="og:image" content="https://madriden1minuto.github.io/og.png">
 <meta property="og:url" content="https://madriden1minuto.github.io/stickers/">
 <meta name="theme-color" content="#0b0c10">
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="icon" href="../icons/icon-192.png">
 <link rel="apple-touch-icon" href="../icons/apple-180.png">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800;900&family=Bangers&family=Luckiest+Guy&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800;900&family=Luckiest+Guy&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="stickers.css?v=__V__">
 </head>
 <body>
 <header class="top">
-  <a class="back" href="../">← Madrid Ahora</a>
-  <div class="brand">Sticker <span>Madrid</span></div>
+  <a class="back" href="../" data-s="back">← Madrid Ahora</a>
+  <div class="topr"><select id="lang" aria-label="Idioma"></select></div>
 </header>
 
 <main>
   <section class="hero" id="step1">
-    <h1>Tu cara + una frase madrileña<br><span>= sticker caricatura</span></h1>
-    <p>Haz una foto o elige una de tu galería. La web recorta, te pone cabezón, la convierte en dibujo y le añade una frase. 🎲 ¿No te gusta? Genera otro.</p>
+    <div class="demo" aria-hidden="true"><span>😎</span><span>😂</span><span>🍺</span><span>🎅</span></div>
+    <h1 data-s="h1">Tu cara = pack de 8 stickers</h1>
+    <p data-s="lead">Una foto de tu cara y la web te hace 8 stickers para tus chats.</p>
     <div class="pick">
-      <label class="btn main">📸 Hacer foto<input id="cam" type="file" accept="image/*" capture="user" hidden></label>
-      <label class="btn">🖼️ Elegir de la galería<input id="gal" type="file" accept="image/*" hidden></label>
-      <button class="btn ghost" id="nophoto">✍️ Sin foto, solo frase</button>
+      <label class="btn main"><span data-s="cam">📸 Hacer selfie</span><input id="cam" type="file" accept="image/*" capture="user" hidden></label>
+      <label class="btn"><span data-s="gal">🖼️ Elegir foto</span><input id="gal" type="file" accept="image/*" hidden></label>
     </div>
-    <p class="priv">🔒 Tu foto <b>no sale de tu móvil</b>: todo se hace en tu dispositivo. No la guardamos ni la vemos.</p>
+    <p class="tip" data-s="tip">💡 Mejor: cara de frente, buena luz, fondo sencillo.</p>
+    <p class="priv" data-s="priv">🔒 Tu foto no sale de tu móvil.</p>
   </section>
 
   <section class="work" id="work" hidden>
-    <div class="status" id="status">Preparando…</div>
+    <div class="status" id="status"></div>
+    <div class="seg" id="mode"><button data-m="foto" aria-pressed="true" data-s="m_foto">📷 Foto</button><button data-m="dibujo" aria-pressed="false" data-s="m_dib">🎨 Dibujo animado</button></div>
     <div class="grid" id="grid"></div>
     <div class="ctrls">
-      <button class="btn main" id="otro">🎲 Otros 4</button>
-      <button class="btn" id="cabezon">🤪 Más cabezón</button>
-      <button class="btn" id="newphoto">📸 Otra foto</button>
-    </div>
-    <div class="opts">
-      <div class="row"><b>Frase</b>
-        <div class="chips" id="cats"></div>
-      </div>
-      <div class="row"><input id="txt" maxlength="30" placeholder="…o escribe la tuya (máx. 30)"><select id="barrio" aria-label="Tu barrio"><option value="">Tu barrio…</option></select></div>
-      <div class="row"><b>Estilo</b><div class="chips" id="styles"></div></div>
+      <button class="btn main" id="otro" data-s="otro">🎲 Otros 8</button>
+      <button class="btn" id="pack" data-s="pack">📦 Descargar el pack</button>
+      <button class="btn ghost" id="newphoto" data-s="newp">📸 Otra foto</button>
     </div>
     <div class="sel" id="selbox" hidden>
       <canvas id="big" width="512" height="512"></canvas>
+      <input id="txt" maxlength="28" data-sp="mytxt" placeholder="✏️">
       <div class="acts">
-        <button class="btn main" id="share">📲 Enviar por WhatsApp</button>
-        <button class="btn" id="dl">⬇️ Descargar</button>
+        <button class="btn main" id="share" data-s="share">📲 Enviar</button>
+        <button class="btn" id="dl" data-s="dl">⬇️ Guardar</button>
       </div>
-      <details class="how"><summary>¿Cómo lo uso como sticker en WhatsApp?</summary>
-        <ol>
-          <li>Pulsa <b>⬇️ Descargar</b> (se guarda en tus fotos con fondo transparente).</li>
-          <li>En WhatsApp abre un chat → icono de stickers 😊 → <b>➕ Crear</b>.</li>
-          <li>Elige la imagen que acabas de guardar → <b>Enviar</b>. ¡Ya queda en tus stickers!</li>
-        </ol>
-      </details>
+      <details class="how"><summary data-s="how">¿Cómo lo añado a mis stickers?</summary><div data-sh="how_t"></div></details>
     </div>
   </section>
 
-  <a class="cta" href="https://whatsapp.com/channel/0029VbDjAQFBVJlCqDfpDZ2p" target="_blank" rel="noopener">🔔 Síguenos gratis · Madrid en 1 Minuto</a>
-  <p class="legal">Hecho con ayuda de IA. Recorte con MediaPipe (Apache 2.0), funcionando en tu propio dispositivo. Usa solo fotos tuyas o de personas que te den permiso.</p>
+  <a class="cta" href="https://whatsapp.com/channel/0029VbDjAQFBVJlCqDfpDZ2p" target="_blank" rel="noopener" data-s="cta">🔔 Síguenos gratis · Madrid en 1 Minuto</a>
+  <p class="legal" data-s="legal">Hecho con ayuda de IA.</p>
 </main>
+<iframe id="facefr" src="face.html" title="face" hidden></iframe>
 <script src="../vendor/selfie/selfie_segmentation.js"></script>
+<script src="../vendor/jszip/jszip.min.js"></script>
 <script src="stickers.js?v=__V__"></script>
 </body>
 </html>
