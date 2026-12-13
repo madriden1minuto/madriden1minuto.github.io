@@ -34,12 +34,12 @@ async def web():
     async with async_playwright() as p:
         b = await p.chromium.launch()
         for nombre, vp, movil in (("ordenador", (1440, 900), False), ("móvil", (390, 844), True)):
-            ctx = await b.new_context(viewport={"width": vp[0], "height": vp[1]}, has_touch=movil,
+            ctx = await b.new_context(viewport={"width": vp[0], "height": vp[1]}, has_touch=movil, locale="es-ES",
                                       timezone_id="Europe/Madrid", geolocation={"latitude": 40.4155, "longitude": -3.7074},
                                       permissions=["geolocation"])
             pg = await ctx.new_page(); errs = []
             pg.on("pageerror", lambda e: errs.append(str(e)))
-            await pg.goto(f"http://127.0.0.1:{PORT}/"); await pg.wait_for_timeout(2500)
+            await pg.goto(f"http://127.0.0.1:{PORT}/?notour"); await pg.wait_for_timeout(2500)
             filas = await pg.locator("#list-metro .row").count()
             ok(filas >= 12, f"[{nombre}] lista de Metro: {filas} líneas")
             ok(await pg.locator("#lmap.leaflet-container").count() == 1, f"[{nombre}] mapa cargado")
@@ -57,7 +57,21 @@ async def web():
             ok(not mods, f"[{nombre}] módulos sin errores {mods}")
             ok(not errs, f"[{nombre}] sin errores de JavaScript {errs[:3]}")
             await ctx.close()
-        ctx = await b.new_context(viewport={"width": 1100, "height": 900}); pg = await ctx.new_page(); errs = []
+        # tutorial + idioma
+        ctx = await b.new_context(viewport={"width": 390, "height": 844}, has_touch=True, locale="es-ES"); pg = await ctx.new_page(); errs=[]
+        pg.on("pageerror", lambda e: errs.append(str(e)))
+        await pg.goto(f"http://127.0.0.1:{PORT}/"); await pg.wait_for_timeout(3000)
+        ok(await pg.locator(".tour-card").count() == 1, "[tutorial] aparece en la primera visita")
+        await pg.click('.tour-langs button[data-l="en"]'); await pg.wait_for_timeout(300)
+        ok("Welcome" in await pg.inner_text(".tour-card"), "[tutorial] cambia a inglés")
+        for _ in range(9):
+            if await pg.locator(".tour-next").count()==0: break
+            await pg.click(".tour-next"); await pg.wait_for_timeout(350)
+        ok(await pg.locator(".tour").count() == 0, "[tutorial] se cierra al final")
+        ok("Free" in await pg.inner_text("nav.bot"), "[idioma] menú en inglés")
+        ok(not errs, f"[tutorial] sin errores {errs[:3]}")
+        await ctx.close()
+        ctx = await b.new_context(viewport={"width": 1100, "height": 900}, locale="es-ES"); pg = await ctx.new_page(); errs = []
         pg.on("pageerror", lambda e: errs.append(str(e)))
         await pg.goto(f"http://127.0.0.1:{PORT}/stickers/"); await pg.wait_for_timeout(1200)
         await pg.click("#nophoto"); await pg.wait_for_timeout(1500)

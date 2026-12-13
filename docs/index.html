@@ -27,18 +27,19 @@
 </head>
 <body>
 <header class="top">
-  <div class="brand">Madrid <span>Ahora</span><small>Metro · Cercanías · Luz en directo — por Madrid en 1 Minuto</small></div>
-  <div class="live" id="live"><i></i><span id="upd">Cargando…</span></div>
+  <div class="brand">Madrid <span>Ahora</span><small data-i="sub">Metro · Cercanías · Luz en directo — por Madrid en 1 Minuto</small></div>
+  <div class="topr"><button class="tbtn" id="langbtn" aria-label="Idioma">🌐 <b id="langcode">ES</b></button><button class="tbtn" id="helpbtn" aria-label="Ayuda">?</button><div class="live" id="live"><i></i><span id="upd" data-i="loading">Cargando…</span></div></div>
+  <div class="langmenu" id="langmenu" hidden></div>
 </header>
 
 <div class="app">
   <section id="mapwrap" aria-label="Mapa">
     <div class="shell tr" id="shell">
       <div id="lmap"></div>
-      <div class="lload" id="lload">🗺️ Cargando el mapa de Madrid…</div>
-      <div class="search"><input id="q" type="search" placeholder="Busca tu estación…" autocomplete="off" aria-label="Buscar estación"><div class="res" id="res"></div></div>
-      <div class="ctl"><button class="locbtn" id="loc">📍 <span class="lt">Dónde estoy</span></button><button class="all" id="zall">Ver todo</button></div>
-      <div class="chips" id="chips"><button data-n="metro" aria-pressed="true">Metro</button><button data-n="cercanias" aria-pressed="false">Cercanías</button><button data-n="todo" aria-pressed="false">Todo</button></div>
+      <div class="lload" id="lload" data-i="maploading">🗺️ Cargando el mapa de Madrid…</div>
+      <div class="search"><input id="q" type="search" placeholder="Busca tu estación…" data-ip="search" autocomplete="off" aria-label="Buscar estación"><div class="res" id="res"></div></div>
+      <div class="ctl"><button class="locbtn" id="loc">📍 <span class="lt" data-i="where">Dónde estoy</span></button><button class="all" id="zall" data-i="seeall">Ver todo</button></div>
+      <div class="chips" id="chips"><button data-n="metro" aria-pressed="true">Metro</button><button data-n="cercanias" aria-pressed="false">Cercanías</button><button data-n="todo" aria-pressed="false" data-i="all">Todo</button></div>
     </div>
   </section>
 
@@ -46,44 +47,45 @@
 
   <aside class="side">
     <div id="summary">
-      <section class="fav empty" id="fav">⭐ Marca tu línea con la estrella y la verás siempre aquí</section>
+      <section class="fav empty" id="fav"></section>
       <section class="modes" id="modes" aria-label="Estado por modo de transporte"></section>
     </div>
     <div id="panel">
       <div class="tabs" role="tablist">
         <button role="tab" data-v="metro" aria-selected="true"><span>🚇</span>Metro</button>
         <button role="tab" data-v="cercanias" aria-selected="false"><span>🚆</span>Cercanías</button>
-        <button role="tab" data-v="gratis" aria-selected="false"><span>🆓</span>Gratis</button>
-        <button role="tab" data-v="luz" aria-selected="false"><span>⚡</span>Luz</button>
+        <button role="tab" data-v="gratis" aria-selected="false"><span>🆓</span><em data-i="t_gratis">Gratis</em></button>
+        <button role="tab" data-v="luz" aria-selected="false"><span>⚡</span><em data-i="t_luz">Luz</em></button>
       </div>
       <section class="view on" id="v-metro">
-        <div class="vh"><h3>Metro</h3><span>⭐ marca la tuya</span></div>
+        <div class="vh"><h3>Metro</h3><span data-i="mark">⭐ marca la tuya</span></div>
         <div class="list" id="list-metro"></div>
       </section>
       <section class="view" id="v-cercanias">
-        <div class="vh"><h3>Cercanías</h3><span>Toca tu línea</span></div>
+        <div class="vh"><h3>Cercanías</h3><span data-i="tapline">Toca tu línea</span></div>
         <div class="list" id="list-cercanias"></div>
         <div class="other" id="other"></div>
       </section>
       <section class="view" id="v-gratis">
-        <div class="vh"><h3>Gratis en Madrid</h3><span>Datos oficiales</span></div>
-        <div class="gf" id="gf"><button data-f="ahora" aria-pressed="true">⚡ Ahora</button><button data-f="hoy" aria-pressed="false">Hoy</button><button data-f="finde" aria-pressed="false">Este finde</button><button data-f="kids" aria-pressed="false">👶 Niños</button><button data-f="season" id="seasonbtn" aria-pressed="false" hidden></button></div>
-        <button class="more" id="ruta" hidden style="text-align:left;padding:0 2px 10px">🚶 Ruta a pie por los 5 más cercanos</button>
-        <p class="gcount" id="gcount">Cargando…</p>
+        <div class="vh"><h3 data-i="g_title">Gratis en Madrid</h3><span data-i="official">Datos oficiales</span></div>
+        <div class="gf" id="gf"><button data-f="ahora" aria-pressed="true" data-i="f_now">⚡ Ahora</button><button data-f="hoy" aria-pressed="false" data-i="f_today">Hoy</button><button data-f="finde" aria-pressed="false" data-i="f_wk">Este finde</button><button data-f="kids" aria-pressed="false" data-i="f_kids">👶 Niños</button><button data-f="season" id="seasonbtn" aria-pressed="false" hidden></button></div>
+        <button class="more" id="ruta" hidden style="text-align:left;padding:0 2px 10px" data-i="route">🚶 Ruta a pie por los 5 más cercanos</button>
+        <p class="gcount" id="gcount" data-i="loading">Cargando…</p>
         <div class="gl" id="glist"></div>
-        <p class="gnote">Museos: horarios gratuitos oficiales comprobados el 13/12/2026; en festivos y fechas señaladas pueden cambiar, confirma en su web. Actividades: Ayuntamiento de Madrid (datos abiertos), solo las marcadas como gratuitas; algunas requieren inscripción o hasta completar aforo.</p>
+        <p class="gnote" data-i="gnote">Museos: horarios gratuitos oficiales comprobados el 13/12/2026; en festivos y fechas señaladas pueden cambiar, confirma en su web. Actividades: Ayuntamiento de Madrid (datos abiertos), solo las marcadas como gratuitas; algunas requieren inscripción o hasta completar aforo.</p>
       </section>
       <section class="view" id="v-luz">
-        <div class="vh"><h3>Luz</h3><span>PVPC · €/kWh</span></div>
-        <div class="seg"><button id="d-hoy" aria-pressed="true">Hoy</button><button id="d-man" aria-pressed="false">Mañana</button></div>
+        <div class="vh"><h3 data-i="t_luz">Luz</h3><span>PVPC · €/kWh</span></div>
+        <div class="seg"><button id="d-hoy" aria-pressed="true" data-i="today">Hoy</button><button id="d-man" aria-pressed="false" data-i="tomorrow">Mañana</button></div>
         <div class="luzcard" id="luz"></div>
       </section>
-      <a class="stk" href="stickers/"><span>🎨</span><div><b>Crea tu sticker de Madrid</b><small>Tu foto en caricatura + frase madrileña. Para WhatsApp.</small></div><i>→</i></a>
-      <div class="inst" id="inst" hidden><b>📲 Madrid Ahora en tu pantalla de inicio</b><span id="insttxt">Ábrela como una app, sin descargar nada.</span><button id="instbtn">Instalar</button></div>
-      <div class="qr"><img src="qr.svg" alt="Código QR del canal de WhatsApp Madrid en 1 Minuto"><div><b>📱 Síguenos en WhatsApp</b><span>Apunta la cámara del móvil al código y recibe cada mañana lo que pasa en Madrid.</span></div></div>
-      <a class="cta" href="https://whatsapp.com/channel/0029VbDjAQFBVJlCqDfpDZ2p" target="_blank" rel="noopener">🔔 Síguenos gratis · Madrid en 1 Minuto</a>
-      <a class="share" id="share" href="#" target="_blank" rel="noopener">📲 Compartir con un amigo</a>
-      <p class="legal">Datos oficiales: <a href="https://www.crtm.es" target="_blank" rel="noopener">Consorcio Regional de Transportes de Madrid</a> (avisos y datos abiertos), <a href="https://datos.madrid.es" target="_blank" rel="noopener">Ayuntamiento de Madrid</a> (actividades gratuitas) y <a href="https://www.ree.es" target="_blank" rel="noopener">Red Eléctrica de España</a> (PVPC). Se actualiza cada ~10 min. Mapa de elaboración propia, no es el plano oficial de Metro. Información orientativa: ante cualquier duda, manda la fuente oficial. Hecho con ayuda de IA.</p>
+      <a class="stk" href="stickers/"><span>🎨</span><div><b data-i="stk_t">Crea tu sticker de Madrid</b><small data-i="stk_s">Tu foto en caricatura + frase madrileña. Para WhatsApp.</small></div><i>→</i></a>
+      <div class="inst" id="inst" hidden><b data-i="inst_t">📲 Madrid Ahora en tu pantalla de inicio</b><span id="insttxt" data-i="inst_s">Ábrela como una app, sin descargar nada.</span><button id="instbtn" data-i="inst_b">Instalar</button></div>
+      <div class="qr"><img src="qr.svg" alt="Código QR del canal de WhatsApp Madrid en 1 Minuto"><div><b data-i="qr_t">📱 Síguenos en WhatsApp</b><span data-i="qr_s">Apunta la cámara del móvil al código y recibe cada mañana lo que pasa en Madrid.</span></div></div>
+      <a class="cta" href="https://whatsapp.com/channel/0029VbDjAQFBVJlCqDfpDZ2p" target="_blank" rel="noopener" data-i="cta">🔔 Síguenos gratis · Madrid en 1 Minuto</a>
+      <a class="share" id="share" href="#" target="_blank" rel="noopener" data-i="share">📲 Compartir con un amigo</a>
+      <p class="srcnote" data-i="srcnote"></p>
+      <p class="legal" data-ih="legal">Datos oficiales: <a href="https://www.crtm.es" target="_blank" rel="noopener">Consorcio Regional de Transportes de Madrid</a> (avisos y datos abiertos), <a href="https://datos.madrid.es" target="_blank" rel="noopener">Ayuntamiento de Madrid</a> (actividades gratuitas) y <a href="https://www.ree.es" target="_blank" rel="noopener">Red Eléctrica de España</a> (PVPC). Se actualiza cada ~10 min. Mapa de elaboración propia, no es el plano oficial de Metro. Información orientativa: ante cualquier duda, manda la fuente oficial. Hecho con ayuda de IA.</p>
     </div>
   </aside>
 </div>
@@ -91,10 +93,12 @@
 <nav class="bot" role="tablist">
   <button role="tab" data-v="metro" aria-selected="true"><span>🚇</span>Metro</button>
   <button role="tab" data-v="cercanias" aria-selected="false"><span>🚆</span>Cercanías</button>
-  <button role="tab" data-v="gratis" aria-selected="false"><span>🆓</span>Gratis</button>
-        <button role="tab" data-v="luz" aria-selected="false"><span>⚡</span>Luz</button>
+  <button role="tab" data-v="gratis" aria-selected="false"><span>🆓</span><em data-i="t_gratis">Gratis</em></button>
+        <button role="tab" data-v="luz" aria-selected="false"><span>⚡</span><em data-i="t_luz">Luz</em></button>
 </nav>
 
+<script src="js/i18n.js?v=__V__" defer></script>
 <script src="js/app.js?v=__V__" defer></script>
+<script src="js/tour.js?v=__V__" defer></script>
 </body>
 </html>
