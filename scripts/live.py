@@ -79,6 +79,7 @@ def pvpc(day):
 
 
 def main():
+    import os; os.makedirs(os.path.dirname(sys.argv[-1]) or ".", exist_ok=True)
     now = dt.datetime.now(TZ)
     today = now.date().isoformat()
     tomorrow = (now.date() + dt.timedelta(days=1)).isoformat()

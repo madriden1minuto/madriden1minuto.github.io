@@ -75,6 +75,7 @@ def load(path, mode):
 
 
 def main():
+    import os; os.makedirs(os.path.dirname(sys.argv[-1]) or ".", exist_ok=True)
     ml, ms = load(sys.argv[1], "metro")
     cl, cs = load(sys.argv[2], "cercanias")
     out = {"source": "Consorcio Regional de Transportes de Madrid · datos abiertos (GTFS)",
