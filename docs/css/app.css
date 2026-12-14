@@ -331,3 +331,4 @@ body.v-gratis .chips,body.v-gratis .shell .ctl .all{display:none!important}
 .ideabar .xnote{margin:0}
 .ideabar button{background:var(--ink);color:var(--bg);border:0;border-radius:12px;font-weight:800;padding:11px 16px;min-height:44px;white-space:nowrap;cursor:pointer}
 .ideaok{margin:8px 0 0;font-weight:700;color:var(--green)}
+body.v-gratis #shell .search{display:none} /* en Gratis no hace falta buscar estaciones */
