@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>face</title></head>
+<body>
+<!-- Detector de caras aislado en su propio marco (evita choques con el recortador). Todo se ejecuta en el dispositivo. -->
+<script src="../vendor/face/face_detection.js"></script>
+<script>
+(async()=>{
+  let fd=null,ready=null,res=null;
+  function init(){if(ready)return ready;ready=(async()=>{fd=new FaceDetection({locateFile:f=>"../vendor/face/"+f});fd.setOptions({model:"short",minDetectionConfidence:.45});fd.onResults(r=>res&&res(r));await fd.initialize()})();return ready}
+  addEventListener("message",async e=>{
+    if(e.origin!==location.origin)return;const {id,bmp}=e.data||{};if(!bmp)return;
+    try{await init();const c=document.createElement("canvas");c.width=bmp.width;c.height=bmp.height;c.getContext("2d").drawImage(bmp,0,0);
+      const r=await new Promise(ok=>{res=ok;fd.send({image:c})});
+      const d=(r.detections||[]).map(x=>({b:x.boundingBox,k:(x.landmarks||[]).map(p=>[p.x,p.y])}));
+      parent.postMessage({id,faces:d},location.origin)}
+    catch(err){parent.postMessage({id,faces:[],error:String(err)},location.origin)}
+  });
+  parent.postMessage({ready:true},location.origin);
+})();
+</script>
+</body></html>
