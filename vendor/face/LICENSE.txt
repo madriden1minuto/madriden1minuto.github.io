@@ -1,0 +1,1 @@
+MediaPipe Face Detection — Apache License 2.0

@@ -1,0 +1,117 @@
+{
+ "updated": "2026-12-26T13:22+01:00",
+ "transport": {
+  "ok": true,
+  "levels": {
+   "metro": "amarillo",
+   "ligero": "verde",
+   "emt": "verde",
+   "interurbanos": "verde",
+   "cercanias": "verde"
+  },
+  "levels_time": "26/12/26 13:22",
+  "avisos": [
+   {
+    "mode": "cercanias",
+    "title": "Obras Cercanías C9",
+    "since": "06/05/2024",
+    "url": "https://www.crtm.es/comunicacion/actualidad-del-servicio/avisos/informacion-actualizada",
+    "lines": [
+     "C9"
+    ]
+   },
+   {
+    "mode": "emt",
+    "title": "Modificación líneas universitarias EMT",
+    "since": "21/12/2026",
+    "url": "https://www.crtm.es/comunicacion/actualidad-del-servicio/avisos/informacion-actualizada",
+    "lines": []
+   },
+   {
+    "mode": "interurbanos",
+    "title": "Desvío de líneas EMT e Interurbanas Manifestación av. Oporto-av. de los Poblados",
+    "since": "26/12/2026",
+    "url": "https://www.crtm.es/comunicacion/actualidad-del-servicio/avisos/informacion-actualizada",
+    "lines": []
+   },
+   {
+    "mode": "otros",
+    "title": "Desvío líneas Obras p.º Extremadura",
+    "since": "24/04/2026",
+    "url": "https://www.crtm.es/comunicacion/actualidad-del-servicio/avisos/informacion-actualizada",
+    "lines": []
+   },
+   {
+    "mode": "interurbanos",
+    "title": "Desvío líneas Obras A-5",
+    "since": "15/01/2025",
+    "url": "https://www.crtm.es/comunicacion/actualidad-del-servicio/avisos/informacion-actualizada",
+    "lines": []
+   },
+   {
+    "mode": "interurbanos",
+    "title": "Desvío líneas Obras Conde de Casal",
+    "since": "17/02/2025",
+    "url": "https://www.crtm.es/comunicacion/actualidad-del-servicio/avisos/informacion-actualizada",
+    "lines": []
+   },
+   {
+    "mode": "interurbanos",
+    "title": "Desvío líneas Obras Parque Castellana",
+    "since": "07/07/2025",
+    "url": "https://www.crtm.es/comunicacion/actualidad-del-servicio/avisos/informacion-actualizada",
+    "lines": []
+   },
+   {
+    "mode": "metro",
+    "title": "Suspensión Obras Metro L10 Cuzco - Nuevos Ministerios",
+    "since": "28/03/2026",
+    "url": "https://www.crtm.es/comunicacion/actualidad-del-servicio/avisos/informacion-actualizada",
+    "lines": [
+     "10"
+    ]
+   },
+   {
+    "mode": "interurbanos",
+    "title": "Desvío líneas Interurbanos Obras M-607",
+    "since": "23/04/2025",
+    "url": "https://www.crtm.es/comunicacion/actualidad-del-servicio/avisos/informacion-actualizada",
+    "lines": []
+   }
+  ],
+  "source": "https://www.crtm.es/comunicacion/actualidad-del-servicio/avisos/informacion-actualizada"
+ },
+ "luz": {
+  "today": {
+   "date": "2026-12-26",
+   "prices": [
+    0.18103,
+    0.17151,
+    0.1701,
+    0.17196,
+    0.17308,
+    0.17373,
+    0.17744,
+    0.185,
+    0.18699,
+    0.15428,
+    0.12422,
+    0.11335,
+    0.11165,
+    0.10193,
+    0.10785,
+    0.11349,
+    0.13301,
+    0.16975,
+    0.2043,
+    0.20325,
+    0.21282,
+    0.20425,
+    0.18128,
+    0.15894
+   ]
+  },
+  "tomorrow": null,
+  "source": "Red Eléctrica de España · PVPC (sin impuestos)"
+ }
+}
