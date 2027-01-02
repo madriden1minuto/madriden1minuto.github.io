@@ -1,0 +1,103 @@
+{
+ "updated": "2027-01-02T19:24+01:00",
+ "transport": {
+  "ok": true,
+  "levels": {
+   "metro": "amarillo",
+   "ligero": "verde",
+   "emt": "verde",
+   "interurbanos": "verde",
+   "cercanias": "verde"
+  },
+  "levels_time": "02/01/27 19:24",
+  "avisos": [
+   {
+    "mode": "cercanias",
+    "title": "Obras Cercanías C9",
+    "since": "06/05/2024",
+    "url": "https://www.crtm.es/comunicacion/actualidad-del-servicio/avisos/informacion-actualizada",
+    "lines": [
+     "C9"
+    ]
+   },
+   {
+    "mode": "emt",
+    "title": "Modificación líneas universitarias EMT",
+    "since": "21/12/2026",
+    "url": "https://www.crtm.es/comunicacion/actualidad-del-servicio/avisos/informacion-actualizada",
+    "lines": []
+   },
+   {
+    "mode": "interurbanos",
+    "title": "Recuperación autobuses interurbanos Príncipe Pío",
+    "since": "18/12/2026",
+    "url": "https://www.crtm.es/comunicacion/actualidad-del-servicio/avisos/informacion-actualizada",
+    "lines": []
+   },
+   {
+    "mode": "otros",
+    "title": "Apertura túnel Castellana Norte",
+    "since": "07/07/2025",
+    "url": "https://www.crtm.es/comunicacion/actualidad-del-servicio/avisos/informacion-actualizada",
+    "lines": []
+   },
+   {
+    "mode": "interurbanos",
+    "title": "Desvío líneas Obras Conde de Casal",
+    "since": "17/02/2025",
+    "url": "https://www.crtm.es/comunicacion/actualidad-del-servicio/avisos/informacion-actualizada",
+    "lines": []
+   },
+   {
+    "mode": "metro",
+    "title": "Suspensión Obras Metro L10 Cuzco - Nuevos Ministerios",
+    "since": "28/03/2026",
+    "url": "https://www.crtm.es/comunicacion/actualidad-del-servicio/avisos/informacion-actualizada",
+    "lines": [
+     "10"
+    ]
+   },
+   {
+    "mode": "interurbanos",
+    "title": "Desvío líneas Interurbanos Obras M-607",
+    "since": "23/04/2025",
+    "url": "https://www.crtm.es/comunicacion/actualidad-del-servicio/avisos/informacion-actualizada",
+    "lines": []
+   }
+  ],
+  "source": "https://www.crtm.es/comunicacion/actualidad-del-servicio/avisos/informacion-actualizada"
+ },
+ "luz": {
+  "today": {
+   "date": "2027-01-02",
+   "prices": [
+    0.10182,
+    0.10441,
+    0.10815,
+    0.11138,
+    0.1124,
+    0.11192,
+    0.10906,
+    0.10709,
+    0.1068,
+    0.10683,
+    0.10585,
+    0.09546,
+    0.09241,
+    0.09244,
+    0.0949,
+    0.10432,
+    0.12111,
+    0.13913,
+    0.17444,
+    0.17216,
+    0.16675,
+    0.16672,
+    0.16304,
+    0.14123
+   ]
+  },
+  "tomorrow": null,
+  "source": "Red Eléctrica de España · PVPC (sin impuestos)"
+ }
+}
